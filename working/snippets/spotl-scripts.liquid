@@ -1,0 +1,144 @@
+{%- doc -%}
+  Spotlight custom scripts — third-party integrations and custom JS modules.
+  Rendered from theme.liquid immediately after the base 'scripts' snippet.
+{%- enddoc -%}
+
+{%- comment -%} ============================================================
+  Third-party resource hints — non-blocking, improve connection speed
+{%- endcomment -%}
+<link rel="dns-prefetch" href="//www.googletagmanager.com">
+<link rel="dns-prefetch" href="//static.klaviyo.com">
+<link rel="dns-prefetch" href="//a.klaviyo.com">
+<link rel="dns-prefetch" href="//manage.kmail-lists.com">
+<link rel="dns-prefetch" href="//www.google-analytics.com">
+<link rel="dns-prefetch" href="//www.clarity.ms">
+
+<link rel="preconnect" href="https://www.googletagmanager.com" crossorigin fetchpriority="high">
+<link rel="preconnect" href="https://static.klaviyo.com" crossorigin>
+<link rel="preconnect" href="https://a.klaviyo.com" crossorigin>
+
+{%- comment -%} ============================================================
+  Google site verification
+{%- endcomment -%}
+<meta name="google-site-verification" content="06dcUOE3co1aGUnoe_sCE2bfv54HavLrbkyw0dek-90">
+
+{%- comment -%} ============================================================
+  Trailing slash redirect — must run immediately
+{%- endcomment -%}
+<script>
+  if (window.location.pathname !== '/' && window.location.pathname.slice(-1) === '/') {
+    window.location.href = window.location.href.slice(0, -1);
+  }
+</script>
+
+{%- comment -%} ============================================================
+  Klaviyo — idempotent loader, initialises queue before library arrives
+{%- endcomment -%}
+<script>
+  window._learnq = window._learnq || [];
+  (function loadKlaviyo() {
+    if (window.Klaviyo && window.Klaviyo.api) return;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://static.klaviyo.com/onsite/js/klaviyo.js?company_id=Vqfqg4';
+    document.head.appendChild(s);
+  })();
+</script>
+
+{%- comment -%} ============================================================
+  GTM / Google Ads / Clarity — deferred until user interaction or idle
+{%- endcomment -%}
+<script>
+  window.dataLayer = window.dataLayer || [];
+  window.clarity = window.clarity || function() { (window.clarity.q = window.clarity.q || []).push(arguments); };
+
+  function gtag() { dataLayer.push(arguments); }
+  dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+
+  (function() {
+    var scriptsLoaded = false;
+    var userInteracted = false;
+    var pageLoaded = document.readyState === 'complete';
+
+    if (!pageLoaded) {
+      window.addEventListener('load', function() {
+        pageLoaded = true;
+        checkAndLoad();
+      });
+    }
+
+    function loadAllScripts() {
+      if (scriptsLoaded) return;
+      scriptsLoaded = true;
+
+      var gtmScript = document.createElement('script');
+      gtmScript.async = true;
+      gtmScript.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-M5CCBHK';
+      (document.body || document.head).appendChild(gtmScript);
+
+      var gtagScript = document.createElement('script');
+      gtagScript.async = true;
+      gtagScript.src = 'https://www.googletagmanager.com/gtag/js?id=AW-816577827';
+      gtagScript.onload = function() {
+        gtag('js', new Date());
+        gtag('config', 'AW-816577827');
+      };
+      (document.body || document.head).appendChild(gtagScript);
+
+      setTimeout(function() {
+        var clarityScript = document.createElement('script');
+        clarityScript.async = true;
+        clarityScript.src = 'https://www.clarity.ms/tag/rc977bj7kf';
+        (document.body || document.head).appendChild(clarityScript);
+      }, 25);
+    }
+
+    function checkAndLoad() {
+      if (userInteracted && pageLoaded) loadAllScripts();
+    }
+
+    function onUserInteraction() {
+      userInteracted = true;
+      checkAndLoad();
+    }
+
+    ['scroll', 'click', 'mousemove', 'keydown', 'touchstart'].forEach(function(event) {
+      document.addEventListener(event, onUserInteraction, { passive: true, once: true });
+    });
+
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(function() {
+        if (!scriptsLoaded) { pageLoaded = true; userInteracted = true; loadAllScripts(); }
+      }, { timeout: 2000 });
+    } else {
+      setTimeout(function() {
+        if (!scriptsLoaded) { pageLoaded = true; userInteracted = true; loadAllScripts(); }
+      }, 2000);
+    }
+  })();
+</script>
+
+{%- comment -%} ============================================================
+  AdRoll — pass customer data when logged in
+{%- endcomment -%}
+{% if customer %}
+<script>
+  adroll_email = "{{ customer.email }}";
+  adroll_user_id = "{{ customer.id }}";
+  adroll_accepts_marketing = "{{ customer.accepts_marketing }}";
+</script>
+{% endif %}
+
+{%- comment -%} ============================================================
+  instant.page — prefetches pages on hover for faster navigation
+{%- endcomment -%}
+<script src="//instant.page/5.2.0" type="module" integrity="sha384-jnZyxPjiipYXnSU0ygqeac2q7CVYMbh84q0uHVRRxEtvFPiQYbXWUorga2aqZJ0z"></script>
+
+{%- comment -%} ============================================================
+  Spotlight custom JS modules
+{%- endcomment -%}
+<script src="{{ 'spotl-tabs.js' | asset_url }}" type="module" fetchpriority="low"></script>
+<script src="{{ 'spotl-klarna.js' | asset_url }}" type="module" fetchpriority="low"></script>
+<script src="{{ 'spotl-klaviyo-signup.js' | asset_url }}" type="module" fetchpriority="low"></script>
+<script src="{{ 'spotl-cart-reservation-timer.js' | asset_url }}" type="module" fetchpriority="low"></script>
+<script src="{{ 'spotl-auto-discount-after-add.js' | asset_url }}" type="module" fetchpriority="low"></script>

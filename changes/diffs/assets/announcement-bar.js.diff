@@ -1,0 +1,101 @@
+--- /tmp/horizon-214/assets/announcement-bar.js	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/assets/announcement-bar.js	2026-03-10 09:21:16
+@@ -21,9 +21,35 @@
+    */
+   #interval = undefined;
+ 
++  static STORAGE_KEY = 'announcementBarClosed';
++
+   connectedCallback() {
+     super.connectedCallback();
+ 
++    /**
++    * Check if the bar should be hidden (closed within last 24 hours)
++    */
++    if (this.constructor.hasBeenClosedRecently()) {
++      this.#hidePermanently();
++      return;
++    }
++
++    /**
++    * Find the close button
++    */
++    const closeButton = this.closest('#header-announcements')?.querySelector('.announcement-bar__close');
++    if (!closeButton) return;
++
++    /**
++    * Add click handler
++    */
++    closeButton.addEventListener('click', () => {
++      this.#hidePermanently();
++      
++      // Store closed timestamp
++      localStorage.setItem(this.constructor.STORAGE_KEY, Date.now().toString());
++    }, { once: true });
++
+     this.addEventListener('mouseenter', this.suspend);
+     this.addEventListener('mouseleave', this.resume);
+     document.addEventListener('visibilitychange', this.#handleVisibilityChange);
+@@ -31,6 +57,32 @@
+     this.play();
+   }
+ 
++  /**
++   * Clean up
++   */
++  disconnectedCallback() {
++    super.disconnectedCallback();
++    
++    this.suspend();
++    this.removeEventListener('mouseenter', this.suspend);
++    this.removeEventListener('mouseleave', this.resume);
++    document.removeEventListener('visibilitychange', this.#handleVisibilityChange);
++    
++  }
++
++  /**
++   * Hide the bar and disable sticky behavior
++   */
++  #hidePermanently() {
++    
++    const bar = this.closest('#header-announcements');
++    if (bar) {
++      bar.removeAttribute('sticky');
++    }
++    document.documentElement.style.setProperty('--header-announcement-is-sticky', 0);
++
++  }
++
+   next() {
+     this.current += 1;
+   }
+@@ -47,6 +99,7 @@
+     if (!this.autoplay) return;
+ 
+     this.paused = false;
++    this.suspend();
+ 
+     this.#interval = setInterval(() => {
+       if (this.matches(':hover') || document.hidden) return;
+@@ -123,6 +176,21 @@
+    * Pause the slideshow when the page is hidden.
+    */
+   #handleVisibilityChange = () => (document.hidden ? this.pause() : this.resume());
++
++  /**
++   * Checks if the announcement bar was closed within the last 24 hours
++   * @returns {boolean}
++   */
++  static hasBeenClosedRecently() {
++    const closedTimeStr = localStorage.getItem(this.STORAGE_KEY);
++    if (!closedTimeStr) return false;
++
++    const closedTime = parseInt(closedTimeStr, 10);
++    const now = Date.now();
++    const twentyFourHours = 24 * 60 * 60 * 1000;
++
++    return now - closedTime < twentyFourHours;
++  }
+ }
+ 
+ if (!customElements.get('announcement-bar-component')) {

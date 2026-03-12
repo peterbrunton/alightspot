@@ -1,0 +1,449 @@
+{% comment %}
+  Snippet: spotl-location-switch.liquid
+  Usage: {% render 'spotl-location-switch' %}
+
+  Global location switcher that detects user's country and shows appropriate store options.
+  Configured via Theme Settings > Location Switcher
+{% endcomment %}
+
+{% if settings.location_switcher_enabled %}
+
+{% liquid 
+  assign currentPath = request.path 
+  if currentPath contains '/products/'
+    assign grabProductHandle = currentPath | split: '/products/'
+    assign universalPath = grabProductHandle[1] | prepend: '/products/'
+  else
+    assign universalPath = currentPath
+  endif 
+  
+  assign uk_url = settings.location_switcher_uk_url | default: 'https://uk.spotlightoralcare.com'
+  assign eu_url = settings.location_switcher_eu_url | default: 'https://eu.spotlightoralcare.com'
+  assign uk_flag = settings.location_switcher_uk_flag | default: '//cdn.shopify.com/s/files/1/0177/9856/1846/files/gb.svg?v=1688457625'
+  assign eu_flag = settings.location_switcher_eu_flag | default: '//cdn.shopify.com/s/files/1/0177/9856/1846/files/eu.svg?v=1688457564'
+%}
+
+<location-switcher class="location-switcher">
+  <dialog ref="dialog" class="location-switcher__dialog">
+    <div class="location-switcher__header">
+      <h3 class="location-switcher__title">
+        {{ settings.location_switcher_title | default: 'Are you in the right place?' }}
+      </h3>
+      <button 
+        class="location-switcher__close" 
+        aria-label="Close"
+      >
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Great Britain Content (England, Scotland, Wales) -->
+    <div ref="gbContent" class="location-switcher__content" hidden>
+      {{ settings.location_switcher_gb_message | default: '<p>Shopping from Great Britain? Please use our UK store for UK delivery.</p>' }}
+      <div class="location-switcher__buttons">
+        <a href="{{ uk_url }}{{ universalPath }}" class="location-switcher__button">
+          <img src="{{ uk_flag }}" alt="UK Flag" width="24" height="16" loading="lazy">
+          {{ settings.location_switcher_uk_text | default: 'England, Scotland & Wales' }}
+        </a>
+        <button class="location-switcher__button location-switcher__button--stay">
+          <img src="{{ eu_flag }}" alt="EU Flag" width="24" height="16" loading="lazy">
+          {{ settings.location_switcher_eu_text | default: 'Europe & Northern Ireland' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Northern Ireland Content -->
+    <div ref="niContent" class="location-switcher__content" hidden>
+      {{ settings.location_switcher_ni_message | default: '<p>Shopping from Northern Ireland? Stay on our EU store for our fastest shipping times.</p>' }}
+      <button class="location-switcher__button location-switcher__button--stay">
+        <img src="{{ eu_flag }}" alt="EU Flag" width="24" height="16" loading="lazy">
+        {{ settings.location_switcher_eu_text | default: 'Europe & Northern Ireland' }}
+      </button>
+    </div>
+
+    <!-- Rest of World Content -->
+    <div ref="rowContent" class="location-switcher__content" hidden>
+      <p>Choose your preferred store:</p>
+      <div class="location-switcher__buttons">
+        <a href="{{ eu_url }}{{ universalPath }}" class="location-switcher__button">
+          <img src="{{ eu_flag }}" alt="EU Flag" width="24" height="16" loading="lazy">
+          {{ settings.location_switcher_eu_text | default: 'Europe & Northern Ireland' }}
+        </a>
+        <a href="{{ uk_url }}{{ universalPath }}" class="location-switcher__button">
+          <img src="{{ uk_flag }}" alt="UK Flag" width="24" height="16" loading="lazy">
+          {{ settings.location_switcher_uk_text | default: 'England, Scotland & Wales' }}
+        </a>
+      </div>
+    </div>
+  </dialog>
+</location-switcher>
+
+<style>
+.location-switcher {
+  --dialog-width: min(420px, 90vw);
+}
+
+.location-switcher__dialog {
+  border: 0;
+  border-radius: 0;
+  box-shadow: 0 10px 25px rgb(0 0 0 / 15%);
+  max-width: var(--dialog-width);
+  width: var(--dialog-width);
+  padding: 0;
+  background: var(--color-background);
+  color: var(--color-foreground);
+}
+
+.location-switcher__dialog::backdrop {
+  background: rgba(var(--color-foreground-rgb) / 0.5);
+  backdrop-filter: blur(2px);
+}
+
+.location-switcher__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2rem 2rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.location-switcher__title {
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: var(--color-foreground);
+}
+
+.location-switcher__close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.5rem;
+  border-radius: 0.4rem;
+  transition: background-color 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 3rem;
+  min-height: 3rem;
+  color: var(--color-foreground);
+  opacity: 0.6;
+}
+
+.location-switcher__close:hover,
+.location-switcher__close:focus {
+  background-color: var(--color-input-border);
+  opacity: 1;
+}
+
+.location-switcher__close svg {
+  width: 2rem;
+  height: 2rem;
+}
+
+.location-switcher__content {
+  padding: 2rem;
+}
+
+.location-switcher__content p {
+  margin: 0 0 1.5rem;
+  line-height: 1.5;
+  color: var(--color-foreground);
+}
+
+.location-switcher__buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.location-switcher__button {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  text-decoration: none;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+  font-size: inherit;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.location-switcher__button:hover,
+.location-switcher__button:focus {
+  border-color: var(--color-foreground);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 10%);
+  transform: translateY(-1px);
+}
+
+.location-switcher__button img {
+  width: 24px;
+  height: 16px;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+@media screen and (max-width: 749px) {
+  .location-switcher {
+    --dialog-width: calc(100vw - 2rem);
+  }
+
+  .location-switcher__header {
+    padding: 1.5rem 1.5rem 1rem;
+  }
+
+  .location-switcher__title {
+    font-size: 1.6rem;
+  }
+
+  .location-switcher__content {
+    padding: 1.5rem;
+  }
+}
+</style>
+
+<script type="module">
+  import { DialogComponent } from '@theme/dialog';
+  import { requestIdleCallback } from '@theme/utilities';
+
+  class LocationSwitcher extends DialogComponent {
+    static euCountries = [
+      "IE", "BE", "EL", "LT", "PT", "BG", "ES", "LU", "RO", "CZ", 
+      "FR", "HU", "MT", "SK", "DK", "DE", "IT", "NL", 
+      "FI", "EE", "CY", "AT", "SE", "LV", "PL"
+    ];
+
+    static SESSION_KEY = 'location_checked';
+    static CACHE_KEY = 'user_location_cache';
+    static CACHE_DURATION = 24 * 60 * 60 * 1000;
+
+    connectedCallback() {
+      super.connectedCallback();
+      // Wait for refs to be ready before starting location check
+      this.setupEventListeners();
+      this.whenReady(() => {
+        this.scheduleLocationCheck();
+      });
+    }
+
+    setupEventListeners() {
+      // Close button
+      const closeButton = this.querySelector('.location-switcher__close');
+      if (closeButton) {
+        closeButton.addEventListener('click', () => this.closeDialog());
+      }
+
+      // "Stay on EU" button in NI/GB view
+      const stayButtons = this.querySelectorAll('.location-switcher__button--stay');
+      stayButtons.forEach(btn => {
+        btn.addEventListener('click', () => this.closeDialog());
+      });
+    }
+
+    // Wait for the component to be fully initialized
+    whenReady(callback) {
+      if (this.refs.dialog) {
+        callback();
+      } else {
+        // Use requestAnimationFrame to wait for next render cycle
+        requestAnimationFrame(() => {
+          if (this.refs.dialog) {
+            callback();
+          } else {
+            // Try one more time with a small delay
+            setTimeout(() => callback(), 10);
+          }
+        });
+      }
+    }
+
+    scheduleLocationCheck() {
+      if (sessionStorage.getItem(LocationSwitcher.SESSION_KEY)) return;
+
+      const startLocationCheck = () => {
+        requestIdleCallback(() => {
+          this.checkUserLocation();
+        }, { timeout: 3000 });
+      };
+
+      if (document.readyState === 'complete') {
+        startLocationCheck();
+      } else {
+        window.addEventListener('load', startLocationCheck, { once: true });
+      }
+    }
+
+    async checkUserLocation() {
+      try {
+        const locationData = await this.getLocationData();
+        if (locationData) {
+          this.processLocation(locationData);
+        } else {
+          // Fallback for testing
+          this.processLocation({
+            country_code: 'GB',
+            region: 'England',
+            service: 'fallback'
+          });
+        }
+      } catch (error) {
+        // Fallback on error
+        this.processLocation({
+          country_code: 'GB',
+          region: 'England', 
+          service: 'fallback'
+        });
+      }
+    }
+
+    async getLocationData() {
+      const cached = this.getCachedLocation();
+      if (cached) return cached;
+
+      const services = [
+        {
+          name: 'ipinfo',
+          url: 'https://ipinfo.io/json',
+          timeout: 2500,
+          parse: (data) => ({
+            country_code: data.country,
+            region: data.region || '',
+            service: 'ipinfo'
+          })
+        },
+        {
+          name: 'ipapi',
+          url: 'https://ipapi.co/json/',
+          timeout: 3000,
+          parse: (data) => ({
+            country_code: data.country_code,
+            region: data.region || '',
+            service: 'ipapi'
+          })
+        },
+        {
+          name: 'cloudflare',
+          url: 'https://cf-ns.com/cdn-cgi/trace',
+          timeout: 1500,
+          parse: (text) => {
+            const country = text.match(/loc=([A-Z]{2})/)?.[1];
+            return country ? { country_code: country, region: '', service: 'cloudflare' } : null;
+          }
+        }
+      ];
+
+      for (const service of services) {
+        try {
+          const response = await fetch(service.url, {
+            signal: AbortSignal.timeout(service.timeout)
+          });
+
+          let data;
+          if (service.name === 'cloudflare') {
+            data = service.parse(await response.text());
+          } else {
+            data = service.parse(await response.json());
+          }
+
+          if (data?.country_code) {
+            this.cacheLocation(data);
+            return data;
+          }
+        } catch (error) {
+          continue;
+        }
+      }
+
+      return null;
+    }
+
+    getCachedLocation() {
+      try {
+        const cached = localStorage.getItem(LocationSwitcher.CACHE_KEY);
+        if (cached) {
+          const data = JSON.parse(cached);
+          if (Date.now() - data.timestamp < LocationSwitcher.CACHE_DURATION) {
+            return {
+              country_code: data.country_code,
+              region: data.region
+            };
+          }
+        }
+      } catch (error) {
+        return null;
+      }
+      return null;
+    }
+
+    cacheLocation(data) {
+      try {
+        localStorage.setItem(LocationSwitcher.CACHE_KEY, JSON.stringify({
+          country_code: data.country_code,
+          region: data.region,
+          timestamp: Date.now()
+        }));
+      } catch (error) {}
+    }
+
+    processLocation({ country_code, region }) {
+      sessionStorage.setItem(LocationSwitcher.SESSION_KEY, '1');
+      
+      if (LocationSwitcher.euCountries.includes(country_code)) return;
+      
+      let modalRegion = 'row';
+      if (country_code === 'GB' || ['IM', 'JE', 'GG'].includes(country_code)) {
+        modalRegion = region === 'Northern Ireland' ? 'ni' : 'gb';
+      }
+      
+      // Add a small delay to ensure everything is ready
+      requestAnimationFrame(() => {
+        this.showLocationModal(modalRegion);
+      });
+    }
+
+    showLocationModal(region) {
+      // Double-check refs are available
+      if (!this.refs.dialog) {
+        // Try again after a short delay
+        setTimeout(() => this.showLocationModal(region), 50);
+        return;
+      }
+
+      // Hide all content sections first
+      const contentRefs = ['gbContent', 'niContent', 'rowContent'];
+      contentRefs.forEach(refName => {
+        if (this.refs[refName]) {
+          this.refs[refName].hidden = true;
+        }
+      });
+      
+      // Show specific content
+      const contentRef = `${region}Content`;
+      if (this.refs[contentRef]) {
+        this.refs[contentRef].hidden = false;
+      }
+      
+      // Show dialog with safety check
+      if (this.showDialog && typeof this.showDialog === 'function') {
+        this.showDialog();
+      }
+    }
+  }
+
+  // Ensure component is defined properly
+  if (!customElements.get('location-switcher')) {
+    customElements.define('location-switcher', LocationSwitcher);
+  }
+</script>
+
+{% endif %}

@@ -1,0 +1,19 @@
+--- /tmp/horizon-214/snippets/slideshow-arrow.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/snippets/slideshow-arrow.liquid	2026-03-10 09:21:16
+@@ -11,12 +11,12 @@
+ {%- enddoc -%}
+ 
+ {%- liquid
+-  assign icon_name = 'arrow'
+-  assign style = icon_style | default: 'arrow'
++  assign icon_name = 'caret'
++  assign style = icon_style | default: 'chevron'
+   assign shape = icon_shape | default: 'none'
+ 
+-  if icon_style contains 'chevron'
+-    assign icon_name = 'caret'
++  if style contains 'arrow'
++    assign icon_name = 'arrow'
+   endif
+ 
+   if icon_style contains 'large'

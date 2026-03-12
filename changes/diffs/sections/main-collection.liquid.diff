@@ -1,0 +1,18 @@
+--- /tmp/horizon-214/sections/main-collection.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/sections/main-collection.liquid	2026-03-10 09:21:16
+@@ -42,6 +42,7 @@
+     {% paginate collection.products by 24 %}
+       {% capture children %}
+         {% for product in collection.products %}
++          {% if collection.template_suffix == "preview" or product.metafields.search_visibility.hidden.value != true %}
+           <li
+             id="{{ section.id }}-{{ product.id }}"
+             class="product-grid__item product-grid__item--{{ forloop.index0 }}"
+@@ -53,6 +54,7 @@
+             {% content_for 'block', type: '_product-card', id: 'product-card', closest.product: product %}
+             {% # theme-check-enable %}
+           </li>
++          {% endif %}
+         {% endfor %}
+       {% endcapture %}
+ 

@@ -1,0 +1,98 @@
+--- /tmp/horizon-214/snippets/meta-tags.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/snippets/meta-tags.liquid	2026-03-10 09:21:16
+@@ -55,7 +55,7 @@
+ {%- if page_image -%}
+   <meta
+     property="og:image"
+-    content="http:{{ page_image | image_url }}"
++    content="https:{{ page_image | image_url }}"
+   >
+   <meta
+     property="og:image:secure_url"
+@@ -102,10 +102,14 @@
+ >
+ 
+ <title>
++  {% if page_title == blank %}
++    {{ shop.name }}
++  {% else %}
+   {{ page_title }}
+-  {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
+-  {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
+-  {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
++    {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
++    {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
++    {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
++  {% endif %}
+ </title>
+ 
+ <link
+@@ -113,9 +117,68 @@
+   href="{{ canonical_url }}"
+ >
+ 
++{% assign alternate_domain = 'uk.spotlightoralcare.com' %}
++{%- case template.name -%}
++  {%- when 'index' -%}
++    <link rel="alternate" hreflang="en-gb" href="https://{{ alternate_domain }}/" />
++    <link rel="alternate" hreflang="en" href="{{ shop.url }}" />	 			
++    <link rel="alternate" hreflang="x-default" href="{{ shop.url }}" />
++
++  {%- when 'collection' -%}
++    <link rel="alternate" hreflang="en-gb" href="https://{{ alternate_domain }}{{ collection.url }}" />
++    <link rel="alternate" hreflang="en" href="{{ shop.url }}{{ collection.url }}" />	 			
++    <link rel="alternate" hreflang="x-default" href="{{ shop.url }}{{ collection.url }}" />
++
++  {%- when 'product' -%}
++    <link rel="alternate" hreflang="en-gb" href="https://{{ alternate_domain }}{{ product.url }}" />
++    <link rel="alternate" hreflang="en" href="{{ shop.url }}{{ product.url }}" />	 			
++    <link rel="alternate" hreflang="x-default" href="{{ shop.url }}{{ product.url }}" />
++
++  {%- when 'page' -%}
++    <link rel="alternate" hreflang="en-gb" href="https://{{ alternate_domain }}{{ page.url }}" />
++    <link rel="alternate" hreflang="en" href="{{ shop.url }}{{ page.url }}" />	 			
++    <link rel="alternate" hreflang="x-default" href="{{ shop.url }}{{ page.url }}" />
++
++  {%- else -%}
++    <link rel="alternate" hreflang="en-gb" href="https://{{ alternate_domain }}{{ request.path }}" />
++    <link rel="alternate" hreflang="en" href="{{ shop.url }}{{ request.path }}" />	 			
++    <link rel="alternate" hreflang="x-default" href="{{ shop.url }}{{ request.path }}" />
++{%- endcase -%}
++
+ {% if page_description %}
+   <meta
+     name="description"
+     content="{{ page_description | escape }}"
+   >
+ {% endif %}
++
++{% liquid
++  assign exclude_from_search_engines = false
++
++  case template.name
++    when 'product'
++      if product.metafields.search_visibility.hidden.value == true
++        assign exclude_from_search_engines = true
++      endif
++    when 'collection'
++      if collection.metafields.search_visibility.hidden.value != false
++        assign exclude_from_search_engines = true
++      endif
++    when 'page'
++      if page.metafields.search_visibility.hidden.value == true
++        assign exclude_from_search_engines = true
++      endif
++    when 'blog'
++      if blog.metafields.search_visibility.hidden.value == true
++        assign exclude_from_search_engines = true
++      endif
++    when 'article'
++      if article.metafields.search_visibility.hidden.value == true
++        assign exclude_from_search_engines = true
++      endif
++  endcase
++%}
++
++{% if exclude_from_search_engines %}
++  <meta name="robots" content="noindex">
++{% endif %}

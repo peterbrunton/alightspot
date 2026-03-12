@@ -1,0 +1,44 @@
+--- /tmp/horizon-214/snippets/cart-drawer.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/snippets/cart-drawer.liquid	2026-03-10 09:21:16
+@@ -75,6 +75,8 @@
+               {% render 'cart-bubble' %}
+             </span>
+ 
++            {% render 'payment-installments' %}
++            
+             <button
+               ref="closeButton"
+               on:click="cart-drawer-component/close"
+@@ -85,6 +87,10 @@
+                 {{- 'icon-close.svg' | inline_asset_content -}}
+               </span>
+             </button>
++            <!--/*
++            **
++            */-->
++            {% render 'progress-bar' %}
+           </div>
+ 
+           <div
+@@ -96,6 +102,9 @@
+               class="cart-drawer__items"
+             >
+               {% render 'cart-products' %}
++              {% if settings.show_upsell %}
++                {% render 'cart-upsell' %}
++              {% endif %}
+             </scroll-hint>
+ 
+             <div
+@@ -168,4 +177,11 @@
+     bottom: 0;
+     z-index: 1;
+   }
++  
++  /*
++   **
++   */
++  .cart-drawer__heading {
++    flex-grow: 1;
++  }
+ {% endstylesheet %}

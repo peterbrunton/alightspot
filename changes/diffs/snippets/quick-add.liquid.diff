@@ -1,0 +1,82 @@
+--- /tmp/horizon-214/snippets/quick-add.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/snippets/quick-add.liquid	2026-03-10 09:21:16
+@@ -8,7 +8,7 @@
+ 
+ {% liquid
+   assign product_form_id = 'QuickAdd-ProductForm-' | append: product.id | append: '-' | append: block.id
+-  assign add_to_cart_text = 'actions.add' | t
++  assign add_to_cart_text = 'actions.add_to_cart' | t
+ 
+   # Logic to determine which variant to use (matching swatch selection logic from product-card)
+   assign variant_to_use = product.selected_or_first_available_variant
+@@ -101,7 +101,7 @@
+           add_to_cart_text: add_to_cart_text,
+           class: 'button quick-add__button quick-add__button--add',
+           can_add_to_cart: can_add_to_cart,
+-          icon_only_on_mobile: true,
++          icon_only_on_mobile: false,
+           product: product
+         %}
+       {%- endif -%}
+@@ -116,12 +116,14 @@
+           <span
+             class="add-to-cart-text"
+           >
++            {% comment %}
+             <span
+               class="svg-wrapper add-to-cart-icon"
+             >
+               {{- 'icon-add-to-cart.svg' | inline_asset_content -}}
+             </span>
+-            <span class="add-to-cart-text__content is-visually-hidden-mobile">
++            {% endcomment %}
++            <span class="add-to-cart-text__content {% comment %}is-visually-hidden-mobile{% endcomment %}">
+               {{ add_to_cart_text }}
+             </span>
+           </span>
+@@ -321,4 +323,43 @@
+       position: absolute;
+     }
+   }
+-{% endstylesheet %}
++
++  /*
++   **
++   */
++
++    add-to-cart-component{
++      width: stretch;
++    }
++
++    .quick-add__product-form-component .shopify-product-form {
++      justify-content: center;
++      align-items: end;
++    }
++
++    .quick-add__button {
++      border-radius: 0;
++      opacity: 0.75;
++      flex: 1 1 auto;
++      width: 100%;
++      padding-block: var(--padding-lg);
++      font-weight: var(--button-font-weight-primary);
++    }
++
++    .quick-add__button .add-to-cart-text__content {
++      width: 100%;
++      opacity: 1;
++      display: contents;
++    }
++
++    .quick-add__button--choose {
++      min-inline-size: 100%;
++      flex: 1 1 auto;
++    }
++
++    .product-card:hover .quick-add__button {
++      opacity: 0.75;
++      transition: opacity var(--animation-speed) ease;
++    }
++
++{% endstylesheet %}
+\ No newline at end of file

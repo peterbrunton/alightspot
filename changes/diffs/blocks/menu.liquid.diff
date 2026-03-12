@@ -1,0 +1,39 @@
+--- /tmp/horizon-214/blocks/menu.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/blocks/menu.liquid	2026-03-10 09:21:16
+@@ -51,10 +51,10 @@
+ 
+       <div class="details-content">
+         {% if menu %}
+-          <ul class="list-unstyled">
++          <ul class="list-unstyled {% if block_settings.horizontal_menu %}flex flex-wrap{% endif %}" {% if block_settings.horizontal_menu %}style="--spacing--size: 0;" {% endif %}>
+             {% for link in menu.links %}
+               <li class="menu__item {{ block_settings.link_preset }}">
+-                <a href="{{ link.url }}">
++                <a {% if block_settings.button %}class="button button-secondary"{% endif %} href="{{ link.url }}">
+                   {{ link.title }}
+                 </a>
+               </li>
+@@ -187,9 +187,23 @@
+       "label": "t:settings.dividers",
+       "default": false,
+       "visible_if": "{{ block.settings.show_as_accordion == true }}"
++    },
++    {
++      "type": "checkbox",
++      "id": "horizontal_menu",
++      "label": "Horizontal menu",
++      "default": false,
++      "visible_if": "{{ block.settings.show_as_accordion == false }}"
+     },
+     {
+       "type": "checkbox",
++      "id": "button",
++      "label": "Link as button",
++      "default": false,
++      "visible_if": "{{ block.settings.horizontal_menu == true }}"
++    },
++    {
++      "type": "checkbox",
+       "id": "inherit_color_scheme",
+       "label": "t:settings.inherit_color_scheme",
+       "default": true

@@ -1,0 +1,10 @@
+--- /tmp/horizon-214/blocks/_product-card-gallery.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/blocks/_product-card-gallery.liquid	2026-03-10 09:21:16
+@@ -12,6 +12,7 @@
+ {% capture children %}
+   {% unless closest.product == blank %}
+     {% render 'product-card-badges', product: closest.product %}
++    {% render 'product-card-roundels', product: closest.product %}
+     {%  if settings.quick_add or settings.mobile_quick_add %}
+       {% render 'quick-add', product: closest.product, section_id: section.id %}
+     {% endif %}

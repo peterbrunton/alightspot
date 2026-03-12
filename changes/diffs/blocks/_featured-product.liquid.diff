@@ -1,0 +1,29 @@
+--- /tmp/horizon-214/blocks/_featured-product.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/blocks/_featured-product.liquid	2026-03-10 09:21:16
+@@ -1,11 +1,12 @@
+ {% capture product_card_children %}
+   <div class="featured-product-content-top">
+     {% content_for 'block', type: 'product-title', id: 'featured-product-title' %}
+-
+-    {% content_for 'block', type: '_featured-product-price', id: 'featured-product-price' %}
++    {% content_for 'block', type: '_featured-product-gallery', id: 'featured-product-gallery' %}
+   </div>
+-  {% content_for 'block', type: '_featured-product-gallery', id: 'featured-product-gallery' %}
++  
+   <div class="featured-product-content-bottom">
++    {% content_for 'block', type: 'review', id: 'featured-product-review' %}
++    {% content_for 'block', type: '_featured-product-price', id: 'featured-product-price' %}
+     {%- content_for 'block', type: 'swatches', id: 'featured-product-swatches' -%}
+   </div>
+ {% endcapture %}
+@@ -19,10 +20,6 @@
+     align-items: baseline;
+     gap: var(--gap-sm);
+   }
+-
+-  .featured-product-content-bottom:not(:has(product-swatches)) {
+-    display: none;
+-  }
+ {% endstylesheet %}
+ 
+ {% schema %}

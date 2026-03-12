@@ -1,0 +1,83 @@
+--- /tmp/horizon-214/blocks/_announcement.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/blocks/_announcement.liquid	2026-03-10 09:21:16
+@@ -2,6 +2,19 @@
+ {%- assign plain_text = block_settings.text | strip_newlines | strip_html | strip -%}
+ {%- assign block_index = section.blocks | find_index: 'id', block.id -%}
+ 
++{% if block_settings.icon != 'none' %}
++  {% capture iconAsset %}
++    icon-{{ block_settings.icon }}.svg
++  {% endcapture %}
++  {% if iconAsset %}
++    {% capture icon %}
++    <span class="svg-wrapper svg-wrapper--small">
++      {{ iconAsset | strip | inline_asset_content }}
++    </span>
++    {% endcapture %}
++  {% endif %}
++{% endif %}
++
+ {%- unless plain_text == '' -%}
+   <slideshow-slide
+     ref="slides[]"
+@@ -24,8 +37,10 @@
+     {{ block.shopify_attributes }}
+     aria-hidden="{% if block_index == 0 %}false{% else %}true{% endif %}"
+   >
+-    <p class="announcement-bar__text">
+-      {{ block.settings.text }}
++    <p class="announcement-bar__text flex justify-center">
++      {{ icon }}
++      {{ block_settings.text }}
++      {{ icon }}
+     </p>
+ 
+     {% if block_settings.link != blank %}
+@@ -121,6 +136,20 @@
+   .text-block--align-right > * {
+     margin-inline-start: auto;
+   }
++
++  /**
++  *
++  */
++  .announcement-bar__text {
++    display: inline-flex;
++    align-items: center;
++    gap: var(--gap-lg);
++    .svg-wrapper {
++      display: inline-flex;
++      align-items: center;
++      line-height: 1;
++    }
++  }
+ {% endstylesheet %}
+ 
+ {% schema %}
+@@ -318,6 +347,26 @@
+         }
+       ],
+       "default": "none"
++    },
++    {
++      "type": "select",
++      "id": "icon",
++      "label": "Icon",
++      "options": [
++        {
++          "value": "none",
++          "label": "t:options.default"
++        },
++        {
++          "value": "discount",
++          "label": "Discount icon"
++        },
++        {
++          "value": "love",
++          "label": "Love icon"
++        }
++      ],
++      "default": "none"
+     }
+   ],
+   "presets": [

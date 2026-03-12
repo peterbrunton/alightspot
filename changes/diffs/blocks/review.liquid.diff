@@ -1,0 +1,234 @@
+--- /tmp/horizon-214/blocks/review.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/blocks/review.liquid	2026-03-10 09:21:16
+@@ -1,90 +1,132 @@
+-{% liquid
+-  assign block_settings = block.settings
+-  assign product = closest.product
+-  assign rating = product.metafields.reviews.rating.value.rating
+-  assign scale_max = product.metafields.reviews.rating.value.scale_max
+-  assign rating_count = product.metafields.reviews.rating_count
++{% if request.page_type == 'product' %}
++  <div
++    class="rating-wrapper justify-{{ block_settings.alignment }} rating-color--{{ block_settings.rating_color }}"
++    {{ block.shopify_attributes }}
++  >
+ 
+-  if request.visual_preview_mode and product == blank
+-    assign product = collections.all.products.first
+-    assign rating = product.metafields.reviews.rating.value | default: 4
+-    assign scale_max = product.metafields.reviews.rating.value.scale_max | default: 5
+-    assign rating_count = product.metafields.reviews.rating_count | default: 3
+-  endif
+--%}
++    {% if product.variants.size == 1 %}
++    <div class="ruk_rating_snippet" data-sku="{{ product.selected_or_first_available_variant.sku }}"></div>
++    {% else %}
++    <div class="ruk_rating_snippet" data-sku="[{% for variant in product.variants %}{{ variant.sku }};{% endfor %}]"></div>
++    {% endif %}
++  </div>
++{% else %}
+ 
+-{%- if rating != blank -%}
+   {% liquid
+-    assign star_count_rating = scale_max
+-    assign decimal_rating = 0
+-    assign decimal = rating | modulo: 1
++    assign block_settings = block.settings
++    assign product = closest.product
+ 
+-    if decimal >= 0.3 and decimal <= 0.7
+-      assign decimal_rating = 0.5
+-    elsif decimal > 0.7
+-      assign decimal_rating = 1
+-    endif
++    assign rating_raw = product.metafields.reviewscouk.rating
++    assign rating = rating_raw | plus: 0
++    assign scale_max = 5
++    assign rating_count = product.metafields.reviewscouk.total | plus: 0
++  %}
+ 
+-    # this is used so I can tell how many stars I need to fill. When the decimal rating above is 0.5 or 1 I count it as one as the half star is dealt with with a SVG linear gradient.
+-    assign decimal_rounded = decimal_rating | ceil
++  {%- if rating_count > 0 and rating > 0 -%}
++    {% liquid
++      # Clamp rating between 0 and scale_max
++      if rating > scale_max
++        assign rating = scale_max
++      endif
++      if rating < 0
++        assign rating = 0
++      endif
+ 
+-    assign svg_filled_stars = rating | floor | plus: decimal_rounded
+-  %}
++      assign star_count_rating = scale_max
+ 
+-  <div
+-    class="rating-wrapper justify-{{ block_settings.alignment }} rating-color--{{ block_settings.rating_color }}"
+-    {{ block.shopify_attributes }}
+-  >
+-    <svg
+-      class="visually-hidden"
+-      style="width: 0; height: 0;"
+-      xmlns="http://www.w3.org/2000/svg"
+-      viewBox="0 0 32 32"
+-      role="presentation"
+-    >
+-      <defs>
+-        <linearGradient id="half" x1="0" x2="100%" y1="0" y2="0">
+-          <stop offset="50%" stop-color="var(--star-fill-color)"></stop>
+-          <stop offset="50%" stop-color="{% if block_settings.stars_style == "outline" %}transparent{% else %}rgb(var(--star-fill-color-rgb) / var(--opacity-20){% endif %}"></stop>
+-        </linearGradient>
++      assign integer_rating = rating | floor
++      assign decimal = rating | minus: integer_rating
++      assign decimal_percent = decimal | times: 100 | round
++      assign has_decimal = false
+ 
+-        <symbol xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" id="star">
+-          <path d="M31.547 12a.848.848 0 00-.677-.577l-9.427-1.376-4.224-8.532a.847.847 0 00-1.516 0l-4.218 8.534-9.427 1.355a.847.847 0 00-.467 1.467l6.823 6.664-1.612 9.375a.847.847 0 001.23.893l8.428-4.434 8.432 4.432a.847.847 0 001.229-.894l-1.615-9.373 6.822-6.665a.845.845 0 00.214-.869z" />
+-        </symbol>
+-      </defs>
+-    </svg>
+-    <div
+-      class="rating"
+-      style="--star-size: calc(var(--font-{{ block_settings.type_preset }}--size) * 1.1);"
+-      aria-label="{{ 'accessibility.rating' | t: rating: rating }}"
+-    >
+-      {% if block_settings.stars_style == 'single' %}
+-        <svg
+-          class="stars {% if svg_filled_stars > 0 %}filled-star{% endif %}"
+-          viewBox="0 0 32 32"
+-          style="--empty-star-fill-color: rgb(var(--star-fill-color-rgb) / var(--opacity-20)"
+-          role="presentation"
+-        >
+-          <use xlink:href="#star"></use>
+-        </svg>
+-      {% else %}
+-        {%- for star in (1..star_count_rating) -%}
++      if decimal_percent > 0 and integer_rating < scale_max
++        assign has_decimal = true
++      endif
++
++      assign partial_star_index = integer_rating | plus: 1
++
++      # For single-star style, fill proportionally
++      assign single_percent = rating | divided_by: scale_max | times: 100 | round
++    %}
++    <div class="rating-wrapper">
++      <div
++        class="rating"
++        style="--star-size: calc(var(--font-{{ block_settings.type_preset }}--size) * 1.1);"
++        aria-label="{{ 'accessibility.rating' | t: rating: rating }}"
++      >
++        {% if block_settings.stars_style == 'single' %}
+           <svg
+-            class="stars {% if star <= svg_filled_stars %}filled-star{% endif %}"
++            class="stars"
+             viewBox="0 0 32 32"
+-            style="--empty-star-fill-color:{% if block_settings.stars_style == 'outline' %}transparent{% else %}rgb(var(--star-fill-color-rgb) / var(--opacity-20){% endif %}"
+             role="presentation"
+           >
+-            <use xlink:href="#star"{% if decimal_rating == 0.5 and star == svg_filled_stars %} fill="url(#half)"{% endif %}></use>
++            <defs>
++              <linearGradient id="single-{{ section.id }}-{{ block.id }}" x1="0" x2="100%" y1="0" y2="0">
++                <stop offset="0%" stop-color="var(--star-fill-color)" />
++                <stop offset="{{ single_percent }}%" stop-color="var(--star-fill-color)" />
++                <stop offset="{{ single_percent }}%" stop-color="var(--empty-star-fill-color)" />
++                <stop offset="100%" stop-color="var(--empty-star-fill-color)" />
++              </linearGradient>
++            </defs>
++            <path
++              d="M16 3 L20 12 L29 13 L22 19 L23 28 L16 23 L9 28 L10 19 L3 13 L12 12 Z"
++              fill="url(#single-{{ section.id }}-{{ block.id }})"
++            ></path>
+             {% if block_settings.stars_style == "outline" %}
+-              <use xlink:href="#star" fill="none" stroke="var(--star-fill-color)" stroke-width="var(--icon-stroke-width)"></use>
++              <path
++                d="M16 3 L20 12 L29 13 L22 19 L23 28 L16 23 L9 28 L10 19 L3 13 L12 12 Z"
++                fill="none"
++                stroke="var(--star-fill-color)"
++                stroke-width="var(--icon-stroke-width)"
++              ></path>
+             {% endif %}
+           </svg>
+-        {%- endfor -%}
+-      {% endif %}
+-    </div>
++        {% else %}
++          {%- for star in (1..star_count_rating) -%}
++            {%- assign is_partial_star = false -%}
++            {%- if has_decimal and star == partial_star_index -%}
++              {%- assign is_partial_star = true -%}
++            {%- endif -%}
+ 
+-    {%- if block_settings.show_number or block_settings.stars_style == 'single' -%}
++            <svg
++              class="stars {% if star <= integer_rating %}filled-star{% endif %}"
++              viewBox="0 0 32 32"
++              role="presentation"
++            >
++              {% if is_partial_star %}
++                <defs>
++                  <linearGradient id="partial-{{ section.id }}-{{ block.id }}-{{ forloop.index }}" x1="0" x2="100%" y1="0" y2="0">
++                    <!-- Filled portion -->
++                    <stop offset="0%" stop-color="var(--star-fill-color)" />
++                    <stop offset="{{ decimal_percent }}%" stop-color="var(--star-fill-color)" />
++                    <!-- Empty portion uses the same empty-star color as the rest -->
++                    <stop offset="{{ decimal_percent }}%" stop-color="{% if block_settings.stars_style == "outline" %}transparent{% else %}var(--empty-star-fill-color){% endif %}" />
++                    <stop offset="100%" stop-color="{% if block_settings.stars_style == "outline" %}transparent{% else %}var(--empty-star-fill-color){% endif %}" />
++                  </linearGradient>
++                </defs>
++                <path
++                  d="M16 3 L20 12 L29 13 L22 19 L23 28 L16 23 L9 28 L10 19 L3 13 L12 12 Z"
++                  fill="url(#partial-{{ section.id }}-{{ block.id }}-{{ forloop.index }})"
++                ></path>
++              {% else %}
++                <path
++                  d="M16 3 L20 12 L29 13 L22 19 L23 28 L16 23 L9 28 L10 19 L3 13 L12 12 Z"
++                ></path>
++              {% endif %}
++
++              {% if block_settings.stars_style == "outline" %}
++                <path
++                  d="M16 3 L20 12 L29 13 L22 19 L23 28 L16 23 L9 28 L10 19 L3 13 L12 12 Z"
++                  fill="none"
++                  stroke="var(--star-fill-color)"
++                  stroke-width="var(--icon-stroke-width)"
++                ></path>
++              {% endif %}
++            </svg>
++          {%- endfor -%}
++        {% endif %}
++      </div>
++      {%- if block_settings.show_number or block_settings.stars_style == 'single' -%}
+       <p class="rating-count {{ block_settings.type_preset }}">
+         {%- if block_settings.stars_style == 'single' -%}
+           <span aria-hidden="true">{{- rating | round: 1 }}</span>
+@@ -97,8 +139,10 @@
+           {{ 'content.reviews' | t }}
+         {%- endif -%}
+       </p>
+-    {%- endif -%}
+-  </div>
++      {%- endif -%}
++    </div>
++
++  {%- endif -%}
+ {%- endif -%}
+ 
+ {% stylesheet %}
+@@ -148,6 +192,7 @@
+ 
+   .stars {
+     height: var(--star-size);
++    --empty-star-fill-color: rgba(26, 26, 26, 0.2);
+     fill: var(--empty-star-fill-color);
+   }
+ 
+@@ -265,4 +310,4 @@
+     }
+   ]
+ }
+-{% endschema %}
++{% endschema %}
+\ No newline at end of file

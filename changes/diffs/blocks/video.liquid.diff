@@ -1,0 +1,44 @@
+--- /tmp/horizon-214/blocks/video.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/blocks/video.liquid	2026-03-10 09:21:16
+@@ -35,6 +35,11 @@
+   .placeholder-video {
+     aspect-ratio: 5 / 3;
+   }
++  @media screen and (max-width: 749px) {
++    :is(deferred-media).border-style {
++      overflow: visible !important;
++    }
++  }
+ {% endstylesheet %}
+ 
+ {% schema %}
+@@ -134,15 +139,19 @@
+         },
+         {
+           "value": "9/16",
+-          "label": "t:options.portrait"
++          "label": "Portrait 9:16"
+         },
+         {
+           "value": "1/1",
+-          "label": "t:options.square"
++          "label": "Square 1:1"
+         },
+         {
+           "value": "16/9",
+-          "label": "t:options.landscape"
++          "label": "Landscape 16:9"
++        },
++        {
++          "value": "8/3",
++          "label": "Landscape 8:3"
+         }
+       ],
+       "default": "auto"
+@@ -251,4 +260,4 @@
+     }
+   ]
+ }
+-{% endschema %}
++{% endschema %}
+\ No newline at end of file

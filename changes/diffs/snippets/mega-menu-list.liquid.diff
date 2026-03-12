@@ -1,0 +1,28 @@
+--- /tmp/horizon-214/snippets/mega-menu-list.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/snippets/mega-menu-list.liquid	2026-03-10 09:21:16
+@@ -53,14 +53,19 @@
+   endif
+ 
+   if menu_content_type == 'featured_products'
+-    if parent_link.type == 'collection_link'
+-      assign collection_object = parent_link.object
+-    elsif parent_link.type == 'catalog_link' or parent_link.type == 'collections_link'
+-      assign collection_object = collections.all
+-    else
+-      assign menu_content_type = 'text'
++    assign collection_object = collections['mega-menu-featured-products']
++    comment 
++      hardcode collections['mega_menu_featured_products'] for now no visible_if on collection setting
++    endcomment
++    if collection_object == blank
++      if parent_link.type == 'collection_link'
++        assign collection_object = parent_link.object
++      elsif parent_link.type == 'catalog_link' or parent_link.type == 'collections_link'
++        assign collection_object = collections.all
++      endif
+     endif
+   endif
++
+ %}
+ <ul
+   data-menu-list-id="{{ id }}"

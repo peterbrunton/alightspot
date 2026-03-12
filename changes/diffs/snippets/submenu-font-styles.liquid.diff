@@ -1,0 +1,35 @@
+--- /tmp/horizon-214/snippets/submenu-font-styles.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/snippets/submenu-font-styles.liquid	2026-03-10 09:21:16
+@@ -13,15 +13,15 @@
+ {% if settings.type_case_tertiary_link == 'uppercase' %}uppercase{% else %}none{% endif %};
+ {% case settings.menu_font_style %}
+   {% when 'regular' %}
+-    --menu-parent-font-size: var(--menu-font-md--size); --menu-parent-font-line-height:
++    --menu-parent-font-size: var(--menu-font-lg--size); --menu-parent-font-line-height:
+     var(--menu-font-md--line-height); --menu-parent-font-color: var(--color-foreground);
+     --menu-parent-active-font-color: rgb(var(--color-foreground-rgb) / var(--opacity-subdued-text));
+   {% when 'inverse' %}
+-    --menu-parent-font-size: var(--menu-font-sm--size); --menu-parent-font-line-height:
++    --menu-parent-font-size: var(--menu-font-lg-size); --menu-parent-font-line-height:
+     var(--menu-font-sm--line-height); --menu-parent-font-color: rgb(var(--color-foreground-rgb) /
+     var(--opacity-subdued-text)); --menu-parent-active-font-color: var(--color-foreground);
+   {% when 'inverse_large' %}
+-    --menu-parent-font-size: var(--menu-font-sm--size); --menu-parent-font-line-height:
++    --menu-parent-font-size: var(--menu-font-lg--size); --menu-parent-font-line-height:
+     var(--menu-font-sm--line-height); --menu-parent-font-color: rgb(var(--color-foreground-rgb) /
+     var(--opacity-subdued-text)); --menu-parent-active-font-color: var(--color-foreground);
+ {% endcase %}
+@@ -34,11 +34,11 @@
+ {% if settings.type_case_secondary_link == 'uppercase' %}uppercase{% else %}none{% endif %};
+ {% case settings.menu_font_style %}
+   {% when 'regular' %}
+-    --menu-child-font-size: var(--menu-font-sm--size); --menu-child-font-line-height: var(--menu-font-sm--line-height);
++    --menu-child-font-size: var(--menu-font-lg--size); --menu-child-font-line-height: var(--menu-font-sm--line-height);
+     --menu-child-font-color: rgb(var(--color-foreground-rgb) / var(--opacity-subdued-text));
+     --menu-child-active-font-color: var(--color-foreground);
+   {% when 'inverse' %}
+-    --menu-child-font-size: var(--menu-font-md--size); --menu-child-font-line-height: var(--menu-font-md--line-height);
++    --menu-child-font-size: var(--menu-font-lg--size); --menu-child-font-line-height: var(--menu-font-md--line-height);
+     --menu-child-font-color: var(--color-foreground); --menu-child-active-font-color: rgb(var(--color-foreground-rgb) /
+     var(--opacity-subdued-text));
+   {% when 'inverse_large' %}

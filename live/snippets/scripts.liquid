@@ -1,0 +1,487 @@
+<script type="importmap">
+  {
+    "imports": {
+      "@theme/critical": "{{ 'critical.js' | asset_url }}",
+      "@theme/product-title": "{{ 'product-title-truncation.js' | asset_url }}",
+      "@theme/component": "{{ 'component.js' | asset_url }}",
+      "@theme/dialog": "{{ 'dialog.js' | asset_url }}",
+      "@theme/events": "{{ 'events.js' | asset_url }}",
+      "@theme/focus": "{{ 'focus.js' | asset_url }}",
+      "@theme/morph": "{{ 'morph.js' | asset_url }}",
+      "@theme/paginated-list": "{{ 'paginated-list.js' | asset_url }}",
+      "@theme/performance": "{{ 'performance.js' | asset_url }}",
+      "@theme/product-form": "{{ 'product-form.js' | asset_url }}",
+      "@theme/recently-viewed-products": "{{ 'recently-viewed-products.js' | asset_url }}",
+      "@theme/scrolling": "{{ 'scrolling.js' | asset_url }}",
+      "@theme/section-renderer": "{{ 'section-renderer.js' | asset_url }}",
+      "@theme/utilities": "{{ 'utilities.js' | asset_url }}",
+      "@theme/variant-picker": "{{ 'variant-picker.js' | asset_url }}",
+      "@theme/media-gallery": "{{ 'media-gallery.js' | asset_url }}",
+      "@theme/quick-add": "{{ 'quick-add.js' | asset_url }}",
+      "@theme/paginated-list-aspect-ratio": "{{ 'paginated-list-aspect-ratio.js' | asset_url }}",
+      "@theme/popover-polyfill": "{{ 'popover-polyfill.js' | asset_url }}",
+      "@theme/klaviyo-signup": "{{ 'klaviyo-signup.js' | asset_url }}",
+      "@theme/section-hydration": "{{ 'section-hydration.js' | asset_url }}",
+      "@theme/cart-reservation-timer": "{{ 'cart-reservation-timer.js' | asset_url }}"
+    }
+  }
+</script>
+
+{%- doc -%}
+  GA + GTM + Klaviyo + Clarity - Performance Optimized
+{%- enddoc -%}
+
+<!-- Google Site verification tag -->
+<meta name="google-site-verification" content="06dcUOE3co1aGUnoe_sCE2bfv54HavLrbkyw0dek-90">
+
+<!-- Trailing slash redirect - Must run immediately before other scripts -->
+<script>
+  if (window.location.pathname !== '/' && window.location.pathname.slice(-1) === '/') {
+    window.location.href = window.location.href.slice(0, -1);
+  }
+</script>
+
+<!-- Enhanced resource hints -->
+<link rel="dns-prefetch" href="//www.googletagmanager.com">
+<link rel="dns-prefetch" href="//static.klaviyo.com">
+<link rel="dns-prefetch" href="//a.klaviyo.com">
+<link rel="dns-prefetch" href="//manage.kmail-lists.com">
+<link rel="dns-prefetch" href="//www.google-analytics.com">
+<link rel="dns-prefetch" href="//www.clarity.ms">
+
+<!-- Critical preconnects -->
+<link rel="preconnect" href="https://www.googletagmanager.com" crossorigin fetchpriority="high">
+<link rel="preconnect" href="https://static.klaviyo.com" crossorigin>
+<link rel="preconnect" href="https://a.klaviyo.com" crossorigin>
+
+<script>
+  // Klaviyo 
+  // make queue available before the library
+  window._learnq = window._learnq || [];
+  // idempotent loader: prevents double-inject on PJAX/section reloads
+  (function loadKlaviyo(){
+    if (window.Klaviyo && window.Klaviyo.api) return;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://static.klaviyo.com/onsite/js/klaviyo.js?company_id=Vqfqg4';
+    document.head.appendChild(s);
+  })();
+
+  //GTM
+  // Initialize all queues immediately (non-blocking)
+  window.dataLayer = window.dataLayer || [];
+
+  // Clarity
+  window.clarity = window.clarity || function(){(window.clarity.q=window.clarity.q||[]).push(arguments)};
+  
+  function gtag() { 
+    dataLayer.push(arguments); 
+  }
+  
+  // Add GTM start event to dataLayer
+  dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+
+
+  //
+  //
+  //
+
+
+  // Optimized script loading: User interaction + Page load state aware
+  (function() {
+    let scriptsLoaded = false;
+    let userInteracted = false;
+    let pageLoaded = false;
+    
+    // Check if page is already loaded
+    if (document.readyState === 'complete') {
+      pageLoaded = true;
+    } else {
+      window.addEventListener('load', () => {
+        pageLoaded = true;
+        checkAndLoad();
+      });
+    }
+    
+    function loadAllScripts() {
+      if (scriptsLoaded) return;
+      scriptsLoaded = true;
+      
+      // Load GTM
+      var gtmScript = document.createElement('script');
+      gtmScript.async = true;
+      gtmScript.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-M5CCBHK';
+      gtmScript.onerror = () => console.warn('GTM failed to load');
+      (document.body || document.head).appendChild(gtmScript);
+      
+      // Load Google Ads
+      var gtagScript = document.createElement('script');
+      gtagScript.async = true;
+      gtagScript.src = 'https://www.googletagmanager.com/gtag/js?id=AW-816577827';
+      gtagScript.onload = function() {
+        try {
+          gtag('js', new Date());
+          gtag('config', 'AW-816577827');
+        } catch (e) {
+          console.warn('Google Ads config failed:', e);
+        }
+      };
+      gtagScript.onerror = () => console.warn('Google Ads failed to load');
+      (document.body || document.head).appendChild(gtagScript);
+      
+      // Load Clarity after a short delay
+      setTimeout(() => {
+        var clarityScript = document.createElement('script');
+        clarityScript.async = true;
+        clarityScript.src = 'https://www.clarity.ms/tag/rc977bj7kf';
+        clarityScript.onerror = () => console.warn('Clarity failed to load');
+        (document.body || document.head).appendChild(clarityScript);
+      }, 25);
+
+      // Clean up event listeners
+      cleanup();
+    }
+    
+    function checkAndLoad() {
+      // Only load if both user interacted AND page is loaded
+      if (userInteracted && pageLoaded) {
+        loadAllScripts();
+      }
+    }
+    
+    function onUserInteraction() {
+      userInteracted = true;
+      checkAndLoad();
+    }
+    
+    function cleanup() {
+      ['scroll', 'click', 'mousemove', 'keydown', 'touchstart'].forEach(event => {
+        document.removeEventListener(event, onUserInteraction, { passive: true });
+      });
+    }
+    
+    // Listen for user interactions
+    ['scroll', 'click', 'mousemove', 'keydown', 'touchstart'].forEach(event => {
+      document.addEventListener(event, onUserInteraction, { passive: true, once: true });
+    });
+    
+    // Fallback: Load when browser is idle (if no user interaction)
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(() => {
+        if (!scriptsLoaded) {
+          pageLoaded = true; // Override page load requirement for fallback
+          userInteracted = true; // Override user interaction requirement for fallback
+          loadAllScripts();
+        }
+      }, { timeout: 2000 });
+    } else {
+      // Final fallback for older browsers
+      setTimeout(() => {
+        if (!scriptsLoaded) {
+          pageLoaded = true;
+          userInteracted = true;
+          loadAllScripts();
+        }
+      }, 2000);
+    }
+  })();
+</script>
+
+<!-- GTM noscript fallback - move to end of body -->
+<noscript>
+  <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-M5CCBHK"
+          height="0" width="0" style="display:none;visibility:hidden">
+  </iframe>
+</noscript>
+
+<!-- Adroll -->
+{% if customer %}
+<script>
+  adroll_email = "{{ customer.email }}";
+  adroll_user_id = "{{ customer.id }}";
+  adroll_accepts_marketing = "{{ customer.accepts_marketing }}";
+</script>
+{% endif %}
+
+{%- doc -%}
+  Theme scripts
+{%- enddoc -%} 
+
+<script src="//instant.page/5.2.0" type="module" integrity="sha384-jnZyxPjiipYXnSU0ygqeac2q7CVYMbh84q0uHVRRxEtvFPiQYbXWUorga2aqZJ0z"></script>
+
+{% if settings.transition_to_main_product %}
+  {% # theme-check-disable ParserBlockingScript %}
+  <script
+    src="{{ 'view-transitions.js' | asset_url }}"
+    async
+    blocking="render"
+  ></script>
+  {% # theme-check-enable %}
+{% endif %}
+
+<link
+  rel="modulepreload"
+  href="{{ 'critical.js' | asset_url }}"
+>
+
+<link
+  rel="modulepreload"
+  href="{{ 'utilities.js' | asset_url }}"
+  fetchpriority="low"
+>
+<link
+  rel="modulepreload"
+  href="{{ 'component.js' | asset_url }}"
+  fetchpriority="low"
+>
+<link
+  rel="modulepreload"
+  href="{{ 'section-renderer.js' | asset_url }}"
+  fetchpriority="low"
+>
+<link
+  rel="modulepreload"
+  href="{{ 'section-hydration.js' | asset_url }}"
+  fetchpriority="low"
+>
+<link
+  rel="modulepreload"
+  href="{{ 'morph.js' | asset_url }}"
+  fetchpriority="low"
+>
+
+{% if template.name == 'collection' or template.name == 'search' %}
+  <link
+    rel="modulepreload"
+    href="{{ 'paginated-list-aspect-ratio.js' | asset_url }}"
+    fetchpriority="low"
+  >
+  <link
+    rel="modulepreload"
+    href="{{ 'paginated-list.js' | asset_url }}"
+    fetchpriority="low"
+  >
+
+  <link
+    rel="modulepreload"
+    href="{{ 'product-title-truncation.js' | asset_url }}"
+    fetchpriority="low"
+  >
+{% endif %}
+
+<link
+  rel="modulepreload"
+  href="{{ 'focus.js' | asset_url }}"
+  fetchpriority="low"
+>
+<link
+  rel="modulepreload"
+  href="{{ 'recently-viewed-products.js' | asset_url }}"
+  fetchpriority="low"
+>
+<link
+  rel="modulepreload"
+  href="{{ 'scrolling.js' | asset_url }}"
+  fetchpriority="low"
+>
+<link
+  rel="modulepreload"
+  href="{{ 'events.js' | asset_url }}"
+  fetchpriority="low"
+>
+<script
+  src="{{ 'popover-polyfill.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>
+<script
+  src="{{ 'quick-add.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>
+{% if settings.show_add_discount_code %}
+  <script
+    src="{{ 'cart-discount.js' | asset_url }}"
+    type="module"
+    fetchpriority="low"
+  ></script>
+{% endif %}
+<script
+  src="{{ 'dialog.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>
+<script
+  src="{{ 'variant-picker.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>
+<script
+  src="{{ 'product-card.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>
+<script
+  src="{{ 'product-form.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>
+<script
+  src="{{ 'accordion-custom.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>
+<script
+  src="{{ 'media.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>
+<script
+  src="{{ 'product-price.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>
+<script
+  src="{{ 'product-title-truncation.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>
+<script
+  src="{{ 'product-inventory.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>
+<script
+  src="{{ 'show-more.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>
+<script
+  src="{{ 'slideshow.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>
+<script
+  src="{{ 'tabs.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>
+<script
+  src="{{ 'anchored-popover.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>
+<script
+  src="{{ 'floating-panel.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>
+<script
+  src="{{ 'video-background.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>
+<script
+  src="{{ 'component-quantity-selector.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>
+<script
+  src="{{ 'media-gallery.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>
+<script
+  src="{{ 'rte-formatter.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>
+<script
+  src="{{ 'gift-card-recipient-form.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>
+<script
+  src="{{ 'klarna.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>
+<script
+  src="{{ 'klaviyo-signup.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>
+<script
+  src="{{ 'cart-reservation-timer.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>
+<script
+  src="{{ 'auto-discount-after-add.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>
+
+{% if localization.available_countries.size > 1 or localization.available_languages.size > 1 %}
+  <script
+    src="{{ 'localization.js' | asset_url }}"
+    type="module"
+    fetchpriority="low"
+  ></script>
+{% endif %}
+
+{% if template == 'product' %}
+  <script type="module">
+    import { RecentlyViewed } from '@theme/recently-viewed-products';
+    RecentlyViewed.addProduct('{{ product.id }}');
+  </script>
+{% endif %}
+
+{% if settings.transition_to_main_product %}
+  <script
+    src="{{ 'product-card-link.js' | asset_url }}"
+    type="module"
+    fetchpriority="low"
+  ></script>
+{% endif %}
+
+<script
+  src="{{ 'auto-close-details.js' | asset_url }}"
+  defer="defer"
+></script>
+
+<script>
+  const basePath = 'https://cdn.shopify.com/static/themes/horizon/placeholders';
+  const Theme = {
+    placeholders: {
+      general: [
+        `${basePath}/general-1.png`,
+        `${basePath}/general-2.png`,
+        `${basePath}/general-3.png`,
+        `${basePath}/general-4.png`,
+        `${basePath}/general-5.png`,
+        `${basePath}/general-6.png`,
+        `${basePath}/general-7.png`,
+      ],
+      product: [`${basePath}/product-ball.png`, `${basePath}/product-cone.png`, `${basePath}/product-cube.png`],
+    },
+    translations: {
+      placeholder_image: `{{ 'content.placeholder_image' | t }}`,
+      added: `{{ 'actions.added' | t }}`,
+      recipient_form_fields_visible: `{{ 'content.recipient_form_fields_visible' | t }}`,
+      recipient_form_fields_hidden: `{{ 'content.recipient_form_fields_hidden' | t }}`,
+      recipient_form_error: `{{ 'content.recipient_form_error' | t }}`,
+    },
+    routes: {
+      cart_add_url: '{{ routes.cart_add_url | append: '.js' }}',
+      cart_change_url: '{{ routes.cart_change_url }}',
+      cart_update_url: '{{ routes.cart_update_url }}',
+      cart_url: '{{ routes.cart_url }}',
+      predictive_search_url: '{{ routes.predictive_search_url }}',
+      search_url: '{{ routes.search_url }}',
+    },
+    template: {
+      name: '{{ template }}',
+    },
+  };
+</script>

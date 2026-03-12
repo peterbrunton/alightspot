@@ -1,0 +1,11 @@
+--- /tmp/horizon-214/snippets/header-row.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/snippets/header-row.liquid	2026-03-10 09:21:16
+@@ -68,6 +68,8 @@
+               {{ search }}
+             {% when 'mobile_search' %}
+               {{ mobile_search }}
++            {% when 'secondary_menu' %}
++              {{ secondary_menu }}
+             {% when 'actions' %}
+               {{ actions }}
+           {% endcase %}

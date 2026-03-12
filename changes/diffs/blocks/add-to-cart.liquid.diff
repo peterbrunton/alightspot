@@ -1,0 +1,41 @@
+--- /tmp/horizon-214/blocks/add-to-cart.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/blocks/add-to-cart.liquid	2026-03-10 09:21:16
+@@ -9,8 +9,21 @@
+ {% liquid
+   assign class = 'add-to-cart-button ' | append: block.settings.style_class
+   assign id = 'BuyButtons-ProductSubmitButton-' | append: block.id
++
++  assign link_alternative = false
++
++  if template.name == 'collection' and template.suffix == 'lisa-lust-list'
++    assign force_atc = true
++  endif
++
++  if force_atc == false and template.name != 'product' and closest.product.template_suffix contains 'personalisation'
++    assign link_alternative = true
++  endif
+ %}
+ 
++
++{% unless link_alternative %}
++
+ <span
+   {{ block.shopify_attributes }}
+   style="--add-to-cart-font-case: {{ settings.button_text_case }};"
+@@ -23,7 +36,16 @@
+     add_to_cart_text: add_to_cart_text
+   %}
+ </span>
++{% else %}
+ 
++  <a
++    href="{{ closest.product.url }}"
++    class="{{ class }}"
++  >
++    View Product
++  </a>
++{% endunless %}
++
+ {% schema %}
+ {
+   "name": "t:names.add_to_cart",

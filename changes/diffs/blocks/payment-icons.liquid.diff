@@ -1,0 +1,53 @@
+--- /tmp/horizon-214/blocks/payment-icons.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/blocks/payment-icons.liquid	2026-03-10 09:21:16
+@@ -1,5 +1,3 @@
+-{% assign block_settings = block.settings %}
+-
+ {%- assign block_settings = block.settings -%}
+ 
+ <div
+@@ -14,40 +12,12 @@
+   "
+   {{ block.shopify_attributes }}
+ >
+-  <span class="visually-hidden">{{ 'blocks.payment_methods' | t }}</span>
+-  <ul
+-    class="payment-icons__list"
+-    role="list"
+-  >
+-    {%- for type in shop.enabled_payment_types -%}
+-      <li class="payment-icons__item">
+-        {{ type | payment_type_svg_tag: class: 'icon icon--full-color' }}
+-      </li>
+-    {%- endfor -%}
+-  </ul>
++  {% render 'payment-icons',
++    alignment: block_settings.horizontal_alignment,
++    gap: block_settings.gap
++  %}
+ </div>
+ 
+-{% stylesheet %}
+-  .payment-icons {
+-    width: 100%;
+-  }
+-
+-  .payment-icons__list {
+-    display: flex;
+-    align-items: center;
+-    justify-content: var(--alignment);
+-    flex-wrap: wrap;
+-    gap: var(--icon-gap);
+-    margin: 0;
+-    padding: 0;
+-  }
+-
+-  .payment-icons__item {
+-    display: flex;
+-    align-items: center;
+-  }
+-{% endstylesheet %}
+-
+ {% schema %}
+ {
+   "name": "t:names.payment_icons",

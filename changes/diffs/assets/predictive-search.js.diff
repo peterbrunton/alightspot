@@ -1,0 +1,54 @@
+--- /tmp/horizon-214/assets/predictive-search.js	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/assets/predictive-search.js	2026-03-10 09:21:16
+@@ -2,6 +2,7 @@
+ import { debounce, onAnimationEnd, prefersReducedMotion, onDocumentLoaded } from '@theme/utilities';
+ import { sectionRenderer } from '@theme/section-renderer';
+ import { morph } from '@theme/morph';
++import { ThemeEvents } from '@theme/events';
+ import { RecentlyViewed } from '@theme/recently-viewed-products';
+ import { DialogCloseEvent, DialogComponent } from '@theme/dialog';
+ 
+@@ -51,10 +52,12 @@
+       dialog.addEventListener(DialogCloseEvent.eventName, this.#handleDialogClose, { signal });
+ 
+       this.addEventListener('click', this.#handleModalClick, { signal });
++    } else {
++      document.addEventListener(ThemeEvents.megaMenuHover, this.#blurSearch, { signal });
+     }
+ 
+     onDocumentLoaded(() => {
+-      this.resetSearch(false); // Pass false to avoid focusing the input
++      this.resetSearch(false);
+     });
+   }
+ 
+@@ -99,6 +102,15 @@
+     this.#resetSearch();
+   };
+ 
++  expandSearch = () => {
++    // Add the expanded class to the search component
++    this.classList.add('predictive-search--expanded');
++    if (this.dataset.activeColorScheme) {
++      const target = this.dialog ?? this;
++      target.classList.add(`color-${this.dataset.activeColorScheme}`);
++    }
++  };
++
+   get #allResultsItems() {
+     const containers = Array.from(
+       this.querySelectorAll(
+@@ -406,6 +418,13 @@
+ 
+     morph(predictiveSearchResults, parsedEmptySectionMarkup);
+     this.#resetScrollPositions();
++  };
++
++  /**
++   * Closes the predictive search.
++   */
++  #blurSearch = () => {
++    this.refs.searchInput.blur();
+   };
+ }
+ 

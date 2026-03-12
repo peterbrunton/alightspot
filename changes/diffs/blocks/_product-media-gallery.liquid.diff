@@ -1,0 +1,29 @@
+--- /tmp/horizon-214/blocks/_product-media-gallery.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/blocks/_product-media-gallery.liquid	2026-03-10 09:21:16
+@@ -290,6 +290,9 @@
+   data-presentation="{{ block_settings.media_presentation }}"
+   {{ block.shopify_attributes }}
+ >
++  {% render 'product-card-badges', product: closest.product %}
++  {% render 'product-card-roundels', product: closest.product %}
++
+   {% capture slides %}
+     {% for media in sorted_media %}
+       {% capture children %}
+@@ -552,6 +555,7 @@
+       window.ProductModel.loadShopifyXR();
+     </script>
+   {%- endif -%}
++
+ </media-gallery>
+ 
+ {% stylesheet %}
+@@ -771,7 +775,7 @@
+           "label": "t:options.large_chevrons"
+         }
+       ],
+-      "default": "arrow",
++      "default": "chevron_large",
+       "visible_if": "{{ block.settings.media_presentation == 'carousel' }}"
+     },
+     {

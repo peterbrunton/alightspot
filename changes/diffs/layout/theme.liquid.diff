@@ -1,0 +1,55 @@
+--- /tmp/horizon-214/layout/theme.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/layout/theme.liquid	2026-03-10 09:21:16
+@@ -4,8 +4,6 @@
+   lang="{{ request.locale.iso_code }}"
+ >
+   <head>
+-    {%- render 'stylesheets' -%}
+-
+     {%- if settings.favicon != blank -%}
+       <link
+         rel="icon"
+@@ -13,7 +11,12 @@
+         href="{{ settings.favicon | image_url: width: 32, height: 32 }}"
+       >
+     {%- endif -%}
++    {% comment %} pandectes rules need to be parser blocking {% endcomment %}
++    <link rel="preload" href="{{ 'pandectes-rules.js' | file_url }}" as="script">
++    <script src="{{ 'pandectes-rules.js' | file_url }}"></script>
+ 
++    {%- render 'stylesheets' -%}
++    
+     {% comment %} This a way to wait for main content to load when navigating to a new page so that the view transitions can work consistently {% endcomment %}
+     <link
+       rel="expect"
+@@ -35,7 +38,21 @@
+     {{ content_for_header }}
+   </head>
+ 
+-  <body class="page-width-{{ settings.page_width }} card-hover-effect-{{ settings.card_hover_effect }}">
++  <body class="
++    page-width-{{ settings.page_width }} 
++    card-hover-effect-{{ settings.card_hover_effect }}
++    page--{%
++      case template.name %}
++        {% when 'index' %}home
++        {% when 'cart' %}cart
++        {% when 'product' %}product-{{ product.handle }}
++        {% when 'collection' %}collection-{{ collection.handle }}
++        {% when 'blog' %}blog-{{ blog.handle }}
++        {% when 'article' %}article-{{ article.handle }}
++        {% when 'page' %}page-{{ page.handle }}
++        {% else %}{{ template.name }}
++      {% endcase %}
++    ">
+     {% render 'skip-to-content-link', href: '#MainContent', text: 'accessibility.skip_to_text' %}
+     <div id="header-group">
+       {% sections 'header-group' %}
+@@ -66,5 +83,7 @@
+     {% if settings.quick_add or settings.mobile_quick_add %}
+       {% render 'quick-add-modal' %}
+     {% endif %}
++
++    {% render 'location-switch' %}
+   </body>
+ </html>

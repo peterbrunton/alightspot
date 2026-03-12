@@ -1,0 +1,56 @@
+--- /tmp/horizon-214/blocks/buy-buttons.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/blocks/buy-buttons.liquid	2026-03-10 09:21:16
+@@ -8,7 +8,21 @@
+   assign variant = closest.product.selected_or_first_available_variant
+   assign inventory_quantity = variant.inventory_quantity
+   assign inventory_policy = variant.inventory_policy
++  assign auto_discount_code = block_settings.auto_discount_code | strip
+ 
++  if auto_discount_code == blank and settings.featured_discount_code != blank and product != blank
++    if settings.featured_discount_collection == blank
++      assign auto_discount_code = settings.featured_discount_code
++    else
++      for collection in product.collections
++        if collection.title == settings.featured_discount_collection.title
++          assign auto_discount_code = settings.featured_discount_code
++          break
++        endif
++      endfor
++    endif
++  endif
++
+   if variant.inventory_management == 'shopify'
+     assign inventory_managed = true
+   endif
+@@ -46,6 +60,9 @@
+       data-section-id="{{ section.id }}"
+       data-product-id="{{ product.id }}"
+       data-product-url="{{ product.url }}"
++      {% if auto_discount_code != blank %}
++      data-discount-code="{{ auto_discount_code }}"
++      {% endif %}
+       on:submit="/handleSubmit"
+       data-quantity-default="{% if product.selected_or_first_available_variant.quantity_rule.min %}{{ product.selected_or_first_available_variant.quantity_rule.min }}{% else %}1{% endif %}"
+     >
+@@ -56,7 +73,7 @@
+         aria-atomic="true"
+         ref="liveRegion"
+       ></div>
+-      {%- form 'product', product, id: product_form_id, data-type: 'add-to-cart-form' -%}
++        {%- form 'product', product, id: product_form_id, data-type: 'add-to-cart-form' -%}
+         <input
+           type="hidden"
+           name="id"
+@@ -408,6 +425,12 @@
+       "default": true
+     },
+     {
++      "type": "text",
++      "id": "auto_discount_code",
++      "label": "Auto discount code",
++      "info": "Applied after add to cart for this buy buttons block."
++    },
++    {
+       "type": "paragraph",
+       "content": "t:content.gift_card_form_description"
+     },

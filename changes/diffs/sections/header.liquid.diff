@@ -1,0 +1,178 @@
+--- /tmp/horizon-214/sections/header.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/sections/header.liquid	2026-03-10 09:21:16
+@@ -1,13 +1,25 @@
+ {% liquid
+-  assign order = 'logo,menu,localization,search,mobile_search,actions'
++  assign order = 'logo,menu,localization,search,secondary_menu,mobile_search,actions'
+ 
+   if shop.customer_accounts_enabled
+-    assign order = 'mobile_search,logo,menu,localization,search,actions'
++    assign order = 'mobile_search,logo,menu,localization,secondary_menu,search,actions'
+   endif
+ 
+   assign rows = 'top,bottom' | split: ','
+   assign search_style = 'none'
+ 
++  # Add the optional positioning logic here
++  assign secondary_menu_position = section.settings.secondary_menu_position | default: 'right'
++  
++  if secondary_menu_position == 'left'
++    if shop.customer_accounts_enabled
++      assign order = 'mobile_search,logo,secondary_menu,menu,localization,search,actions'
++    else
++      assign order = 'logo,secondary_menu,menu,localization,search,mobile_search,actions'
++    endif
++  endif
++
++  # Continue with the rest of the existing logic...
+   if section.settings.show_search
+     assign search_style = 'modal'
+   endif
+@@ -55,6 +67,10 @@
+ 
+   capture navigation_bar
+     content_for 'block', type: '_header-menu', id: 'header-menu', variant: 'navigation_bar', transparent: transparent
++  endcapture
++
++  capture secondary_menu
++    content_for 'block', type: '_header-secondary-menu', id: 'header-secondary-menu'
+   endcapture
+ 
+   capture actions
+@@ -218,6 +234,7 @@
+         first: first,
+         logo: logo,
+         menu: menu,
++        secondary_menu: secondary_menu,
+         actions: actions,
+         localization: localization_markup,
+         search: search,
+@@ -367,6 +384,10 @@
+     /* Use -1 instead of 0 so intersection observer can track sticky state */
+     top: -1px;
+     z-index: var(--layer-sticky);
++  }
++
++  .header-announcement-bar ~ .header-section:has(> #header-component[sticky]) {
++    top: calc(calc(var(--header-announcement-is-sticky, 0) * var(--announcement-bar-height, 0px)) - 1px); /* Adjust for above -1px */
+   }
+ 
+   .header[data-sticky-state] {
+@@ -626,7 +647,52 @@
+     hydrate('{{ section.id }}');
+   </script>
+ {% endunless %}
++
++{% if section.settings.add_overflow_breakpoint %}
++<style>
++  /*
++   *
++   *
++   *
++   * Hot Fix with !important. need more time to address, maybe rebuild header and reduce complexity overflow list is necessary for mega menu but causing rerenders can't figure out how to stop them.
++   * Force mobile drawer between 750px and the custom overflow breakpoint.
++   * Let Horizon behave as normal outside that range.
++   */
++  @media screen and (min-width: 750px) and (max-width: {{ section.settings.overflow_breakpoint }}px) {
++    /* Hide the desktop header menu completely */
++    header-component [ref="headerMenu"],
++    header-component nav[header-menu] {
++      display: none !important;
++    }
++
++    /* Show the drawer container (hamburger), even if theme classes say otherwise */
++    header-component [ref="headerDrawerContainer"] {
++      display: block !important;
++      visibility: visible !important;
++    }
++
++    /* In case the theme toggles .hidden / .desktop:hidden on it */
++    header-component [ref="headerDrawerContainer"].hidden,
++    header-component [ref="headerDrawerContainer"].desktop\:hidden {
++      display: block !important;
++    }
++  }
++
++  @media screen and (max-width: {{ section.settings.overflow_breakpoint }}px) {
++    header-component .header-secondary-menu {
++      display: none;
++    }
++  }
++
++  /*
++   *
++   *
++   *
++   */
++</style>
++{% endif %}
+ 
++
+ {% schema %}
+ {
+   "name": "t:names.header",
+@@ -699,6 +765,64 @@
+     },
+     {
+       "type": "header",
++      "content": "Secondary Menu"
++    },
++    {
++      "type": "select",
++      "id": "secondary_menu_position",
++      "label": "Secondary Menu Position",
++      "options": [
++        {
++          "value": "left",
++          "label": "Left"
++        },
++        {
++          "value": "right", 
++          "label": "Right"
++        }
++      ],
++      "default": "right"
++    },
++    {
++      "type": "select",
++      "id": "secondary_menu_row",
++      "label": "Secondary Menu Row",
++      "options": [
++        {
++          "value": "top",
++          "label": "Top"
++        },
++        {
++          "value": "bottom",
++          "label": "Bottom"
++        }
++      ],
++      "default": "top"
++    },
++    {
++      "type": "header",
++      "content": "Overflow breakpoint"
++    },
++    {
++      "type": "checkbox",
++      "id": "add_overflow_breakpoint",
++      "label": "Add overflow breakpoint",
++      "default": false
++    },
++    {
++      "type": "range",
++      "id": "overflow_breakpoint",
++      "label": "Overflow breakpoint",
++      "min": 750,
++      "max": 1200,
++      "step": 5,
++      "unit": "px",
++      "default": 900,
++      "info": "Breakpoint for mobile menu activation",
++      "visible_if": "{{ section.settings.add_overflow_breakpoint }}"
++    },
++    {
++      "type": "header",
+       "content": "t:content.customer_account"
+     },
+     {

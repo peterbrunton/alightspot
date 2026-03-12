@@ -1,0 +1,24 @@
+--- /tmp/horizon-214/blocks/_header-menu.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/blocks/_header-menu.liquid	2026-03-10 09:21:16
+@@ -28,7 +28,7 @@
+     >
+       {% render 'header-drawer',
+         class: 'header__drawer--mobile',
+-        linklist: block_settings.menu,
++        linklist: block_settings.drawer_menu,
+         data_header_drawer_type: 'mobile-drawer'
+       %}
+     </div>
+@@ -612,6 +612,12 @@
+       "type": "link_list",
+       "id": "menu",
+       "label": "t:settings.menu",
++      "default": "main-menu"
++    },
++    {
++      "type": "link_list",
++      "id": "drawer_menu",
++      "label": "Drawer menu",
+       "default": "main-menu"
+     },
+     {

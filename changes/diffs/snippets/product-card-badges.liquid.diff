@@ -1,0 +1,67 @@
+--- /tmp/horizon-214/snippets/product-card-badges.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/snippets/product-card-badges.liquid	2026-03-10 09:21:16
+@@ -15,20 +15,35 @@
+     --badge-font-family: var(--font-{{ settings.badge_font_family }}--family); --badge-font-weight: var(--font-{{ settings.badge_font_family }}--weight); --badge-text-transform: {{ settings.badge_text_transform }};
+   "
+ >
+-  {%- if product.available == false or product.compare_at_price > product.price and product.available -%}
+-    <div
+-      class="
+-        product-badges__badge product-badges__badge--rectangle
+-        {% if product.available == false %} color-{{ settings.badge_sold_out_color_scheme }}{% elsif product.compare_at_price > product.price %} color-{{ settings.badge_sale_color_scheme }}{% endif %}
+-      "
+-    >
+-      {%- if product.available == false -%}
+-        {{ 'content.product_badge_sold_out' | t }}
+-      {%- elsif product.compare_at_price > product.price -%}
+-        {{ 'content.product_badge_sale' | t }}
+-      {%- endif -%}
++  {%- comment -%} Custom badge from metafield {%- endcomment -%}
++  {%- if product.metafields.soc_meta.badges.value != blank -%}
++    {%- for badge in product.metafields.soc_meta.badges.value -%}
++      <div
++        class="
++          product-badges__badge product-badges__badge--rectangle
++          color-{{ settings.badge_sold_out_color_scheme }}
++        "
++      >
++        {{ badge }}
++      </div>
++    {%- endfor -%}
++  {%- endif -%}
++
++  {%- comment -%} Sold out and sale badges {%- endcomment -%}
++  {%- assign active_product = product.selected_or_first_available_variant -%}
++  {%- if active_product.available == false or active_product.compare_at_price > active_product.price and active_product.available -%}
++    <div class="product-badges__badge product-badges__badge--rectangle color-{{ settings.badge_sold_out_color_scheme }}">
++    {%- if active_product.available == false -%}
++      {{ 'content.product_badge_sold_out' | t }}
++    {%- elsif active_product.compare_at_price > active_product.price and active_product.available -%}
++      {%- assign discount_amount = active_product.compare_at_price | minus: active_product.price -%}
++      {%- assign discount_percentage = discount_amount | times: 100.0 | divided_by: active_product.compare_at_price | round -%}
++      {%- assign discount_message = discount_percentage | prepend: 'SAVE ' | append: '%' -%}
++        {{ discount_message }}
++    {%- endif -%}
+     </div>
+   {%- endif -%}
++
+ </div>
+ 
+ {% stylesheet %}
+@@ -37,6 +52,9 @@
+ 
+     position: absolute;
+     z-index: var(--layer-flat);
++    display: flex;
++    flex-direction: row;
++    gap: var(--padding-xs);
+   }
+ 
+   .product-badges--bottom-left {
+@@ -74,4 +92,4 @@
+     padding-block: var(--badge-rectangle-padding-block);
+     padding-inline: var(--badge-rectangle-padding-inline);
+   }
+-{% endstylesheet %}
++{% endstylesheet %}
+\ No newline at end of file

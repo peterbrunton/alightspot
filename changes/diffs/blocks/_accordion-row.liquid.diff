@@ -1,0 +1,74 @@
+--- /tmp/horizon-214/blocks/_accordion-row.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/blocks/_accordion-row.liquid	2026-03-10 09:21:16
+@@ -1,38 +1,39 @@
+ {% assign block_settings = block.settings %}
+-
+-<accordion-custom
+-  {% if block_settings.open_by_default %}
+-    open-by-default-on-desktop
+-    open-by-default-on-mobile
+-  {% endif %}
+->
+-  <details
+-    class="details"
+-    data-testid="accordion-details"
+-    {{ block.shopify_attributes }}
++{% if block_settings.heading != blank %} 
++  <accordion-custom
++    class="accordion-row"
++    {% if block_settings.open_by_default %}
++      open-by-default-on-desktop
++      open-by-default-on-mobile
++    {% endif %}
+   >
+-    <summary class="details__header">
+-      {% render 'icon-or-image',
+-        icon: block_settings.icon,
+-        image_upload: block_settings.image_upload,
+-        width: block_settings.width,
+-        class_name: 'details__icon'
+-      %}
+-      {{ block_settings.heading }}
+-      <span class="svg-wrapper icon-caret icon-animated">
+-        {{- 'icon-caret.svg' | inline_asset_content -}}
+-      </span>
+-      <span class="svg-wrapper icon-plus">
+-        {{- 'icon-plus.svg' | inline_asset_content -}}
+-      </span>
+-    </summary>
+-
+-    <div class="details-content">
+-      {% content_for 'blocks' %}
+-    </div>
+-  </details>
+-</accordion-custom>
++    <details
++      class="details"
++      data-testid="accordion-details"
++      {{ block.shopify_attributes }}
++    >
++      <summary class="details__header">
++        {% render 'icon-or-image',
++          icon: block_settings.icon,
++          image_upload: block_settings.image_upload,
++          width: block_settings.width,
++          class_name: 'details__icon'
++        %}
++        {{ block_settings.heading }}
++        <span class="svg-wrapper icon-caret icon-animated">
++          {{- 'icon-caret.svg' | inline_asset_content -}}
++        </span>
++        <span class="svg-wrapper icon-plus">
++          {{- 'icon-plus.svg' | inline_asset_content -}}
++        </span>
++      </summary>
+ 
++      <div class="details-content">
++        {% content_for 'blocks' %}
++      </div>
++    </details>
++  </accordion-custom>
++{% endif %}
+ {% stylesheet %}
+   .details__icon {
+     height: auto;

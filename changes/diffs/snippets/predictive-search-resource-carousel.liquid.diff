@@ -1,0 +1,22 @@
+--- /tmp/horizon-214/snippets/predictive-search-resource-carousel.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/snippets/predictive-search-resource-carousel.liquid	2026-03-10 09:21:16
+@@ -10,7 +10,9 @@
+   capture slides
+     for resource in resources
+       capture children
+-        render 'resource-card', resource_type: resource_type, resource: resource, image_aspect_ratio: '4 / 5', collection_thumbnails: 'multiple'
++        if resource.metafields.search_visibility.hidden.value != true
++          render 'resource-card', resource_type: resource_type, resource: resource, image_aspect_ratio: '4 / 5', collection_thumbnails: 'multiple'
++        endif
+       endcapture
+       render 'slideshow-slide', index: forloop.index0, children: children, class: 'predictive-search-results__card'
+     endfor
+@@ -21,7 +23,7 @@
+   <div class="predictive-search-results__resource-header">
+     <h4
+       id="predictive-search-{{ resource_type }}"
+-      class="predictive-search-results__title"
++      class="h2 predictive-search-results__title"
+     >
+       {{ title }}
+     </h4>

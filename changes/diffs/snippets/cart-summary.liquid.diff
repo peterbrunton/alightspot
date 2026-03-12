@@ -1,0 +1,85 @@
+--- /tmp/horizon-214/snippets/cart-summary.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/snippets/cart-summary.liquid	2026-03-10 09:21:16
+@@ -54,9 +54,33 @@
+     else
+       assign total_price = cart.total_price | money
+     endif
++
++    assign total_savings = cart.original_total_price | minus: cart.total_price
+   -%}
+ 
+   <div class="cart__total-container">
++    {%- if settings.show_subtotal -%}
++    <span class="cart__summary-item cart__subtotal">
++      <span class="cart__subtotal-label">{{ 'content.cart_subtotal' | t }}</span>
++      <span class="cart__subtotal-value cart-secondary-typography">
++        {{ cart.original_total_price | money }}
++      </span>
++    </span>
++    {%- endif -%}
++    {%- if settings.show_shipping_note -%}
++    <span class="cart__summary-item cart__shipping-note">
++      <span class="cart__shipping-label">Shipping</span>
++      <span class="cart__shipping-value cart-secondary-typography">{{ 'content.cart_shipping_calculated' | t }}</span>
++    </span>
++    {%- endif -%}
++
++    {%- if total_savings > 0 -%}
++      <span class="cart__summary-item cart__savings">
++        <span class="cart__savings-label">Total Savings</span>
++        <span class="cart__savings-value cart-secondary-typography">-{{ total_savings | money }}</span>
++      </span>
++    {%- endif -%}
++
+     <span
+       class="cart__summary-item cart__total"
+       role="status"
+@@ -79,9 +103,11 @@
+         {% endform %}
+       </span>
+     {% endif %}
++    {% if settings.show_tax_name %}
+     <div class="cart__summary-item tax-note cart-primary-typography">
+       {% render 'tax-info', has_discounts_enabled: settings.show_add_discount_code %}
+     </div>
++    {% endif %}
+   </div>
+ </div>
+ 
+@@ -96,7 +122,15 @@
+     {% endif %}
+     form="cart-form"
+   >
+-    {{ 'content.checkout' | t }}
++    {{ 'content.checkout' | t }} - 
++      <text-component
++        ref="cartCheckoutTotal"
++        value="{{ total_price | strip_html }}"
++        class="cart__checkout-button--price"
++        data-cart-subtotal
++      >
++        {{ total_price }}
++      </text-component>
+   </button>
+ 
+   {% if additional_checkout_buttons and settings.show_accelerated_checkout_buttons %}
+@@ -106,13 +140,17 @@
+   {% endif %}
+ </div>
+ 
++{% render 'payment-icons' %}
++
++{% render 'cart-reservation-timer' %}
++
+ {% stylesheet %}
+   .cart-actions {
+     display: flex;
+     flex-direction: column;
+-    gap: var(--gap-sm);
++    gap: var(--gap-3xs);
+     border-block: 1px solid var(--color-border);
+-    padding-block: var(--padding-sm);
++    padding-block: var(--padding-3xs);
+     margin-block-start: var(--margin-3xs);
+   }
+ 

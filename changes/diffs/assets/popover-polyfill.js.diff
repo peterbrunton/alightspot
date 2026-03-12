@@ -1,0 +1,9 @@
+--- /tmp/horizon-214/assets/popover-polyfill.js	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/assets/popover-polyfill.js	2026-03-10 09:21:16
+@@ -782,4 +782,4 @@
+ 
+ // src/index.ts
+ if (!isSupported()) apply();
+-//# sourceMappingURL=popover.js.map
++//# sourceMappingURL=popover.js.map
+\ No newline at end of file

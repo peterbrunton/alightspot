@@ -1,0 +1,32 @@
+--- /tmp/horizon-214/blocks/price.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/blocks/price.liquid	2026-03-10 09:21:16
+@@ -80,6 +80,29 @@
+       {%- endform -%}
+     </div>
+   {%- endif -%}
++
++  {% if request.page_type == 'product' %}
++  <klarna-placement 
++    id="product-klarna-credit-badge"
++    data-key="credit-promotion-badge"
++    data-locale="en-IE"
++    data-purchase-amount="{{ selected_variant.price }}">
++  </klarna-placement>
++
++  <style>
++    #product-klarna-credit-badge::part(osm-container) {
++      border: 0;
++      padding-left: 0;
++      padding-right: 0;
++      background-color: transparent;   
++      font-size: 11px;
++    }
++    #product-klarna-credit-badge::part(osm-cta) {
++      font-size: 11px;
++    }
++  </style>
++  {% endif %}
++
+ </product-price>
+ 
+ {% # theme-check-disable %}

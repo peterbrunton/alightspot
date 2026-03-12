@@ -1,0 +1,12 @@
+--- /tmp/horizon-214/blocks/_product-details.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/blocks/_product-details.liquid	2026-03-10 09:21:16
+@@ -111,6 +111,9 @@
+       "type": "buy-buttons"
+     },
+     {
++      "type": "checkbox-upsell"
++    },
++    {
+       "type": "product-description"
+     },
+     {

@@ -1,0 +1,11 @@
+--- /tmp/horizon-214/sections/main-cart.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/sections/main-cart.liquid	2026-03-10 09:21:16
+@@ -37,6 +37,8 @@
+     --cart-font-size--xs: var(--font-size--xs);
+     --cart-font-size--sm: var(--font-size--sm);
+     --cart-font-size--md: var(--font-size--md);
++    --cart-font-size--lg: var(--font-size--lg);
++    --cart-font-size--xl: var(--font-size--xl);
+     --cart-font-size--2xl: var(--font-size--2xl);
+ 
+     display: grid;

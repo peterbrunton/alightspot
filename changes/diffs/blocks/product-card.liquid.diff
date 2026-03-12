@@ -1,0 +1,21 @@
+--- /tmp/horizon-214/blocks/product-card.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/blocks/product-card.liquid	2026-03-10 09:21:16
+@@ -31,12 +31,18 @@
+       "type": "swatches"
+     },
+     {
++      "type": "product-variations"
++    },
++    {
+       "type": "_product-card-gallery"
+     },
+     {
+       "type": "product-title"
+     },
+     {
++      "type": "buy-buttons"
++    },
++    {
+       "type": "custom-liquid"
+     },
+     {

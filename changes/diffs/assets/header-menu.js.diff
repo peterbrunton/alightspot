@@ -1,0 +1,11 @@
+--- /tmp/horizon-214/assets/header-menu.js	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/assets/header-menu.js	2026-03-10 09:21:16
+@@ -18,7 +18,7 @@
+  * @extends {Component<Refs>}
+  */
+ class HeaderMenu extends Component {
+-  requiredRefs = ['overflowMenu'];
++  requiredRefs = [];
+ 
+   #abortController = new AbortController();
+ 

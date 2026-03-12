@@ -1,0 +1,22 @@
+--- /tmp/horizon-214/snippets/theme-styles-variables.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/snippets/theme-styles-variables.liquid	2026-03-10 09:21:16
+@@ -565,4 +565,17 @@
+     --cart-secondary-font-style: var(--font-{{ settings.cart_price_font }}--style);
+     --cart-secondary-font-weight: var(--font-{{ settings.cart_price_font }}--weight);
+   }
+-{% endstyle %}
++
++/*
++ ** CSS variable value overrides
++ */
++:root {
++  --sidebar-width: 35rem;
++  --font-body--family: "AcuminCondensed", {{ settings.type_subheading_font.family }}, {{ settings.type_subheading_font.fallback_families }};
++  --font-body--weight: 400;
++  --font-subheading--family: "AcuminCondensed", {{ settings.type_subheading_font.family }}, {{ settings.type_subheading_font.fallback_families }};
++  --font-subheading--weight: 400;
++  --font-heading--family: "AcuminExtraCondensed", {{ settings.type_heading_font.family }}, {{ settings.type_heading_font.fallback_families }};
++  --font-heading--weight: 700;
++}
++{% endstyle %}
+\ No newline at end of file

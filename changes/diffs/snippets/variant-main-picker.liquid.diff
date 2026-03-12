@@ -1,0 +1,130 @@
+--- /tmp/horizon-214/snippets/variant-main-picker.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/snippets/variant-main-picker.liquid	2026-03-10 09:21:16
+@@ -55,7 +55,8 @@
+ 
+         {%- if variant_style == 'swatch' or block_settings.variant_style == 'buttons' -%}
+           <fieldset
+-            class="variant-option variant-option--buttons{% if variant_style == 'swatch' %} variant-option--swatches{% else %} variant-option--{{ settings.variant_button_width }}{% endif %}"
++            class="variant-option variant-option--buttons{% if variant_style == 'swatch' %} variant-option--swatches{% else %} variant-option--{{ settings.variant_button_width }}{% endif %}
++            {% if product_resource.options_with_values.size == 1 %} variant-option--single{% endif %}"
+             {{ option_id_attribute }}
+           >
+             <legend>
+@@ -104,9 +105,49 @@
+                     variant_image: featured_media,
+                     mode: 'unscaled'
+                   %}
++
++
+                 {% else %}
+                   <span class="variant-option__button-label__text">{{ product_option_value | escape }}</span>
+                 {% endif %}
++
++                {% liquid
++                  assign product_variant = product_option_value.variant
++
++                  assign badge = blank
++                  assign save_percent = blank
++
++                  if product_variant
++
++                    comment
++                      ----- METAFIELD BADGE -----
++                    endcomment
++                    assign badge = product_variant.metafields.custom.variant_badge.value 
++
++
++                    comment
++                      ----- SAVE % -----
++                    endcomment
++                    if product_variant.compare_at_price > product_variant.price
++                      assign diff = product_variant.compare_at_price | minus: product_variant.price
++                      assign save_percent = diff | times: 100.0 | divided_by: product_variant.compare_at_price | round
++                    endif
++
++                  endif
++                %}
++
++                {% if save_percent != blank and save_percent > 0 %}
++                  <span class="variant-corner-badge">
++                    -{{ save_percent }}%
++                  </span>
++                {% endif %}
++
++                {% if badge != blank %}
++                  <span class="variant-badges variant-badges__badge color-scheme-5">
++                    {{ badge }}
++                  </span>
++                {% endif %}
++
+                 {% render 'strikethrough-variant', product_option: product_option_value %}
+               </label>
+             {%- endfor -%}
+@@ -505,4 +546,67 @@
+     text-align: right;
+     justify-content: right;
+   }
++
++
++
++
++/*
++ * 
++  Variant badges 
++ *
++ */
++
++/* anchor everything to the option button */
++.variant-option__button-label {
++  position: relative;
++  overflow: visible; /* allow the pill to sit outside */
++}
++
++/* --- MOST POPULAR pill (centered above) --- */
++.variant-badges__badge {
++  position: absolute;
++  top: -15px;
++  left: 50%;
++  transform: translateX(-50%);
++  z-index: 20;
++  pointer-events: none;
++  white-space: nowrap;
++
++  border-radius: 999px;
++  text-transform: uppercase;
++  font-size: var(--font-size--xs);
++
++  display: inline-flex;
++  align-items: center;
++  justify-content: center;
++
++  padding-block: var(--badge-rectangle-padding-block);
++  padding-inline: var(--badge-rectangle-padding-inline);
++}
++
++/* --- small corner triangle with % inside --- */
++.variant-corner-badge {
++  position: absolute;
++  top: 0;
++  right: 0;
++  z-index: 5;
++  pointer-events: none;
++
++  /* triangle shape */
++  width: 40px;
++  height: 30px;
++  background: #e11d48; /* swap to theme var later */
++  clip-path: polygon(100% 0, 0 0, 100% 100%);
++
++  /* place text inside */
++  display: flex;
++  align-items: flex-start;
++  justify-content: flex-end;
++
++  padding: 3px 3px 0 0;
++  color: #fff;
++  font-weight: 700;
++  font-size: 11px;
++  line-height: 1;
++}
+ {% endstylesheet %}

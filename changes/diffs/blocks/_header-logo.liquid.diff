@@ -1,0 +1,12 @@
+--- /tmp/horizon-214/blocks/_header-logo.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/blocks/_header-logo.liquid	2026-03-10 09:21:16
+@@ -154,8 +154,7 @@
+     {
+       "type": "checkbox",
+       "id": "hide_logo_on_home_page",
+-      "label": "t:settings.hide_logo_on_home_page",
+-      "info": "t:info.hide_logo_on_home_page_help"
++      "label": "t:settings.hide_logo_on_home_page"
+     },
+     {
+       "type": "header",

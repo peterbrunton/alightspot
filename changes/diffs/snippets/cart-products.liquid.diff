@@ -1,0 +1,432 @@
+--- /tmp/horizon-214/snippets/cart-products.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/snippets/cart-products.liquid	2026-03-10 09:21:16
+@@ -103,6 +103,9 @@
+                 ref="cartItemRows[]"
+                 data-parent-key="{{ item.parent_relationship.parent.key }}"
+                 data-key="{{ item.key }}"
++                {% if item.properties._injected_gwp_item == 'true' %}
++                data-gwp-item="true"
++                {% endif %}
+               >
+                 <td
+                   class="cart-items__media"
+@@ -111,7 +114,7 @@
+                 >
+                   {% if item.image -%}
+                     {% liquid
+-                      assign ratio = 1
++                      assign ratio = item.image.aspect_ratio
+                       assign border_opacity = settings.cart_thumbnail_border_opacity | divided_by: 100.0
+                       assign border_override = '--border-width: [cart_thumbnail_border_width]px; --border-style: [cart_thumbnail_border_style]; --border-color: rgb(var(--color-border-rgb) / [cart_thumbnail_border_opacity]); --border-radius: [cart_thumbnail_border_radius]px;' | replace: '[cart_thumbnail_border_width]', settings.cart_thumbnail_border_width | replace: '[cart_thumbnail_border_style]', settings.cart_thumbnail_border | replace: '[cart_thumbnail_border_opacity]', border_opacity | replace: '[cart_thumbnail_border_radius]', settings.cart_thumbnail_border_radius
+ 
+@@ -120,8 +123,8 @@
+                       endif
+                       if block_settings.image_ratio == 'portrait'
+                         assign ratio = 0.8
+-                      elsif block_settings.image_ratio == 'adapt'
+-                        assign ratio = item.image.aspect_ratio
++                      elsif block_settings.image_ratio == 'square'
++                        assign ratio = 1
+                       endif
+                     %}
+                     <a
+@@ -136,10 +139,51 @@
+                   {%- endif %}
+                 </td>
+                 <td
++                  class="cart-items__product-title cart-primary-typography"
++                  role="cell"
++                  headers="productTitle"
++                >
++                  <p>
++                    <a
++                      href="{{ item.url }}"
++                      class="cart-items__title"
++                      {% if item.parent_relationship.parent != null %}
++                        aria-label="{{ 'accessibility.nested_product' | t: product_title: item.product.title, parent_title: item.parent_relationship.parent.title | escape }}"
++                      {% endif %}
++                    >
++                      {%- liquid
++                        assign bundle_discount_label = ''
++                        for property in item.properties
++                          if property.first == '_bundle_discount_label' and property.last != blank
++                            assign bundle_discount_label = property.last
++                          endif
++                        endfor
++
++                        assign bundle_percent = ''
++                        if bundle_discount_label != blank
++                          if bundle_discount_label contains '%'
++                            assign bundle_percent = bundle_discount_label | split: '%' | first | split: ' ' | last
++                          else
++                            assign bundle_percent = bundle_discount_label | split: ' ' | last
++                            assign bundle_percent = bundle_percent | remove: 'off' | remove: 'Off'
++                          endif
++                          assign bundle_percent = bundle_percent | remove: '%'
++                        endif
++                      -%}
++                      {%- if item.item_components.size != 0 and bundle_percent != blank -%}
++                        {{ bundle_percent | strip | append: '% Off Bundle' }}
++                      {%- else -%}
++                        {{- item.product.title -}}
++                      {%- endif -%}
++                    </a>
++                  </p>
++                </td>
++                <td
+                   class="cart-items__details cart-primary-typography"
+                   role="cell"
+                   headers="productInformation"
+                 >
++                  {% comment %}
+                   <p>
+                     <a
+                       href="{{ item.url }}"
+@@ -151,6 +195,7 @@
+                       {{- item.product.title -}}
+                     </a>
+                   </p>
++                  {% endcomment %}
+                   {% if item.product.vendor and block_settings.vendor %}
+                     <p>
+                       {{ item.product.vendor }}
+@@ -160,8 +205,15 @@
+                   {%- if item.item_components.size != 0 -%}
+                     <ul class="cart-items__bundle list-unstyled">
+                       {%- for component in item.item_components -%}
+-                        <li>
+-                          {{- component.title -}}
++                        <li class="cart-items__bundle-item">
++                          {%- if component.image -%}
++                            <span class="cart-items__bundle-image">
++                              {{ component.image | image_url: width: 48 | image_tag: loading: 'lazy' }}
++                            </span>
++                          {%- endif -%}
++                          <span class="cart-items__bundle-title">
++                            {{- component.title -}}
++                          </span>
+                           {%- if component.quantity > 1 -%}
+                             <span> × {{ component.quantity }}</span>
+                           {%- endif -%}
+@@ -211,15 +263,37 @@
+ 
+                   {% if item.line_level_discount_allocations.size > 0 %}
+                     <ul
+-                      class="list-unstyled"
++                      class="list-unstyled cart-items__discount-allocations"
+                       role="list"
+                     >
+                       {%- for discount in item.line_level_discount_allocations -%}
+-                        <li>{{ discount.discount_application.title | escape }}</li>
++                        <li class="cart-items__discount-application">
++                          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
++                            <path d="M13.25 4.25H11.2759C10.4606 4.25 9.68048 4.58181 9.11496 5.16908L4.86136 9.58629C4.10538 10.3713 4.11713 11.6171 4.88778 12.3878L7.78569 15.2857C8.46001 15.96 9.55008 15.9703 10.237 15.3088L14.9841 10.7375C15.4735 10.2663 15.75 9.61613 15.75 8.93673V6.75C15.75 5.36929 14.6307 4.25 13.25 4.25Z" stroke="currentColor" stroke-width="var(--icon-stroke-width)" stroke-linecap="round" stroke-linejoin="round"></path>
++                            <circle cx="13" cy="7" r="1" fill="currentColor"></circle>
++                          </svg>
++                          <span>{{ discount.discount_application.title | escape }}</span>
++                        </li>
+                       {%- endfor -%}
+                     </ul>
++                  {% elsif bundle_discount_label != blank %}
++                    <ul class="list-unstyled cart-items__discount-allocations" role="list">
++                      <li class="cart-items__discount-application">
++                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
++                          <path d="M13.25 4.25H11.2759C10.4606 4.25 9.68048 4.58181 9.11496 5.16908L4.86136 9.58629C4.10538 10.3713 4.11713 11.6171 4.88778 12.3878L7.78569 15.2857C8.46001 15.96 9.55008 15.9703 10.237 15.3088L14.9841 10.7375C15.4735 10.2663 15.75 9.61613 15.75 8.93673V6.75C15.75 5.36929 14.6307 4.25 13.25 4.25Z" stroke="currentColor" stroke-width="var(--icon-stroke-width)" stroke-linecap="round" stroke-linejoin="round"></path>
++                          <circle cx="13" cy="7" r="1" fill="currentColor"></circle>
++                        </svg>
++                        <span>
++                          {%- if bundle_percent != blank -%}
++                            {{ bundle_percent | strip | append: '% Off Build Your Own Bundle' }}
++                          {%- else -%}
++                            {{ bundle_discount_label | escape }}
++                          {%- endif -%}
++                        </span>
++                      </li>
++                    </ul>
+                   {% endif %}
+-
++{% comment %}
+                   <div>
+                     {% if item.original_price != item.final_price %}
+                       <span class="visually-hidden">{{ 'content.price_sale' | t }}</span>
+@@ -247,6 +321,7 @@
+                       {% endif %}
+                     {% endif %}
+                   </div>
++{% endcomment %}
+                 </td>
+                 <td
+                   class="cart-items__quantity"
+@@ -265,7 +340,12 @@
+                     class: 'cart-primary-typography',
+                     can_update_quantity: can_update_quantity
+                   %}
+-
++                </td>
++                <td
++                  class="cart-items__delete"
++                  role="cell"
++                  headers="delete"
++                >
+                   <button
+                     class="button button--tertiary cart-items__remove"
+                     type="button"
+@@ -305,7 +385,50 @@
+                   headers="productTotal"
+                 >
+                   {%- liquid
++                    assign bundle_compare_at_cents = ''
++                    for property in item.properties
++                      if property.first == '_bundle_compare_at_cents' and property.last != blank
++                        assign bundle_compare_at_cents = property.last
++                      endif
++                    endfor
++
+                     if settings.currency_code_enabled_cart_items
++                      assign final_price = item.final_line_price | money_with_currency
++                      assign original_price = item.original_line_price | money_with_currency
++                      assign unit_price = item.unit_price | money_with_currency
++                      if item.item_components.size != 0 and bundle_compare_at_cents != blank
++                        assign bundle_compare_at_price = bundle_compare_at_cents | plus: 0 | money_with_currency
++                      endif
++                    else
++                      assign final_price = item.final_line_price | money
++                      assign original_price = item.original_line_price | money
++                      assign unit_price = item.unit_price | money
++                      if item.item_components.size != 0 and bundle_compare_at_cents != blank
++                        assign bundle_compare_at_price = bundle_compare_at_cents | plus: 0 | money
++                      endif
++                    endif
++                  -%}
++                  {%- if item.item_components.size != 0 and bundle_compare_at_price != blank -%}
++                    <span class="cart-items__price--compare compare-at-price">{{ bundle_compare_at_price }}</span>
++                  {%- elsif item.final_line_price < item.original_line_price -%}
++                    <span class="cart-items__price--compare compare-at-price">{{ original_price }}</span>
++                  {%- endif -%}
++                  <text-component value="{{ final_price | strip_html }}">{{ final_price }}</text-component>
++
++                  {%- if item.unit_price_measurement -%}
++                    <div class="cart-items__price-unit cart-secondary-typography">
++                      {% render 'unit-price', price: unit_price, measurement: item.unit_price_measurement %}
++                    </div>
++                  {%- endif -%}
++                </td>
++                {% comment %}
++                <td
++                  class="cart-items__price cart-secondary-typography"
++                  role="cell"
++                  headers="productTotal"
++                >
++                  {%- liquid
++                    if settings.currency_code_enabled_cart_items
+                       assign price = item.final_line_price | money_with_currency
+                       assign unit_price = item.unit_price | money_with_currency
+                     else
+@@ -320,6 +443,7 @@
+                     </div>
+                   {%- endif -%}
+                 </td>
++                {% endcomment %}
+               </tr>
+             {% endfor %}
+           </tbody>
+@@ -330,6 +454,10 @@
+ </div>
+ 
+ {% stylesheet %}
++  .cart-items__wrapper {
++    padding-block-end: var(--padding-sm);
++  }
++
+   .cart-items {
+     --cart-item-media-width-min: 2.5rem;
+     --cart-item-media-width-max: 7.5rem;
+@@ -426,7 +554,7 @@
+   }
+ 
+   .cart-items__details * {
+-    font-size: var(--cart-font-size--sm);
++    font-size: var(--cart-font-size--md);
+   }
+ 
+   .cart-items__details a {
+@@ -434,7 +562,7 @@
+   }
+ 
+   .cart-items__title {
+-    font-size: var(--cart-font-size--md);
++    font-size: var(--cart-font-size--xl);
+     color: var(--color-foreground);
+     text-transform: var(--product-title-case);
+   }
+@@ -481,7 +609,7 @@
+     min-width: var(--cart-item-price-width);
+     text-align: end;
+     display: block;
+-    font-size: var(--cart-font-size--md);
++    font-size: var(--cart-font-size--lg);
+   }
+ 
+   .cart-items__price-unit {
+@@ -581,10 +709,11 @@
+   }
+ 
+   .cart__total-container {
++    padding-block-start: var(--padding-2xs);
+     row-gap: var(--gap-2xs);
+ 
+     &:has(.cart__installments) {
+-      row-gap: var(--gap-xs);
++      row-gap: var(--gap-2xs);
+     }
+   }
+ 
+@@ -595,7 +724,7 @@
+   .cart__summary-totals {
+     display: flex;
+     flex-direction: column;
+-    gap: var(--gap-xl);
++    gap: var(--gap-3xs);
+     width: 100%;
+     border-block-start: none;
+ 
+@@ -619,7 +748,7 @@
+   }
+ 
+   .cart__total-label {
+-    font-size: var(--cart-font-size--sm);
++    font-size: var(--cart-font-size--lg);
+   }
+ 
+   .cart__total-value {
+@@ -654,6 +783,7 @@
+     width: 100%;
+     height: clamp(25px, var(--height-buy-buttons), 55px);
+     padding-inline: var(--padding-4xl);
++    display: inline-block;
+   }
+ 
+   shopify-accelerated-checkout-cart {
+@@ -683,7 +813,7 @@
+     display: flex;
+     align-items: flex-start;
+     gap: var(--gap-2xs);
+-    font-size: var(--cart-font-size--sm);
++    font-size: var(--cart-font-size--lg);
+   }
+ 
+   .cart-note__instructions {
+@@ -750,6 +880,113 @@
+ 
+   .cart-items__properties dt,
+   .cart-items__properties dd {
++    display: inline;
++  }
++
++  /*
++   **
++   */
++
++  .cart-items__table-row {
++    --cart-delete-button-width: 2.75rem;
++
++    display: grid;
++    grid-template-columns: clamp(2.5rem, 15cqi, 7.5rem) 1fr auto var(--cart-delete-button-width);
++    grid-template-areas:
++      'media title title delete'
++      'media price quantity quantity'
++      'media details quantity quantity'
++      'media error quantity quantity';
++    column-gap: var(--gap-md);
++    align-items: start;
++    padding-bottom: var(--cart-items-gap);
++    margin-bottom: var(--margin-lg);
++  }
++
++  .cart-items__properties {
++    display: inline-block;
++    margin-block-start: var(--margin-2xs);
++    padding-left: var(--padding-2xs);
++  }
++
++  .cart-items__delete {
++    grid-area: delete;
++    display: flex;
++    flex-direction: row-reverse;
++  }
++
++  .cart-items__product-title {
++    grid-area: title;
++    align-self: center;
++    a {
++     text-decoration: none;
++    }
++    
++  }
++
++   .cart-items__price {
++    text-align: start;
++    .compare-at-price {
++      padding-right: var(--padding-2xs); 
++    }
++   }
++
++   .cart-items__discount-application,
++   .cart-items__variants {
++    font-size: var(--cart-font-size--xs);
++    font-weight: 500;
++    color: black;
++   }
++
++   .cart-items__discount-application {
++     background: rgba(239, 149, 207, 0.15); /* move to a color schema */
++     padding: var(--padding-xs);
++     display: inline-block;
++     border-radius: 5px; /* move to css variable */
++   }
++
++   .cart-items__discount-application svg {
+     display: inline;
++    vertical-align: bottom;
++    width: 1.1em;
++    height: 1.1em;
++   }
++   .cart-items__quantity {
++    align-self: end;
++   }
++
++   /** Build a Bundle css **/
++  .cart-items__bundle {
++    display: grid;
++    gap: var(--gap-5xs);
+   }
++
++  .cart-items__bundle-item {
++    display: grid;
++    grid-template-columns: auto 1fr;
++    align-items: center;
++    gap: var(--gap-xs);
++  }
++
++  .cart-items__bundle-image img {
++    width: 24px;
++    height: 30px;
++    object-fit: cover;
++    border-radius: var(--style-border-radius-card);
++    display: block;
++  }
++
++  .cart-items__discounts {
++    color: rgb(var(--color-foreground-rgb) / var(--opacity-70));
++  }
++
++  .cart-items__discount-application {
++    background: rgba(239, 149, 207, 0.15);
++    padding: var(--padding-xs);
++    display: inline-flex;
++    align-items: center;
++    gap: var(--gap-2xs);
++    border-radius: 5px;
++  }
++
+ {% endstylesheet %}

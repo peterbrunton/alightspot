@@ -1,0 +1,23 @@
+--- /tmp/horizon-214/snippets/section.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/snippets/section.liquid	2026-03-10 09:21:16
+@@ -7,7 +7,7 @@
+ 
+ <div class="section-background color-{{ section.settings.color_scheme }}"></div>
+ <div
+-  class="section section--{{ section.settings.section_width }} color-{{ section.settings.color_scheme }}"
++  class="section ​ section--{{ section.settings.section_width }} color-{{ section.settings.color_scheme }} {% if section.settings.hide_on_mobile %} hidden--mobile{% endif %} {% if section.settings.hide_on_desktop %} hidden--desktop{% endif %}"
+ 
+   {% if request.visual_preview_mode %}
+     data-shopify-visual-preview
+@@ -51,7 +51,10 @@
+         layout-panel-flex
+         layout-panel-flex--{{ section.settings.content_direction }}
+         section-content-wrapper
+-        {% if section.settings.vertical_on_mobile %} mobile-column{% endif %}
++        {% if section.settings.vertical_on_mobile %} 
++          mobile-column
++          {% if section.settings.invert_position_on_mobile %} mobile-column--invert {% endif %}
++        {% endif %}
+       "
+       style="
+         {% render 'layout-panel-style', settings: section.settings %}

@@ -1,0 +1,15 @@
+--- /tmp/horizon-214/blocks/product-custom-property.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/blocks/product-custom-property.liquid	2026-03-10 09:21:16
+@@ -333,9 +333,9 @@
+   ],
+   "presets": [
+     {
+-      "name": "t:names.product_custom_property",
++      "name": "Product custom property",
+       "category": "t:categories.product"
+     }
+   ]
+ }
+-{% endschema %}
++{% endschema %}
+\ No newline at end of file

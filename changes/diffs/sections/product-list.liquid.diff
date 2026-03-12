@@ -1,0 +1,54 @@
+--- /tmp/horizon-214/sections/product-list.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/sections/product-list.liquid	2026-03-10 09:21:16
+@@ -46,6 +46,7 @@
+     {% if section.settings.collection != blank and shop.products_count != 0 %}
+       {% paginate section.settings.collection.products by max_items %}
+         {% for product in section.settings.collection.products limit: max_items %}
++          {% if product.metafields.search_visibility.hidden.value != true %}
+           <div
+             class="resource-list__item"
+           >
+@@ -53,7 +54,7 @@
+               {% content_for 'block', type: '_product-card', id: 'static-product-card', closest.product: product %}
+             {% # theme-check-enable UniqueStaticBlockId %}
+           </div>
+-
++        {% endif %}
+           {% unless forloop.last %}
+             <!--@list/split-->
+           {% endunless %}
+@@ -61,6 +62,7 @@
+       {% endpaginate %}
+     {% else %}
+       {% for i in (1..max_items) %}
++        {% if product.metafields.search_visibility.hidden.value != true %}
+         <div
+           class="resource-list__item"
+         >
+@@ -68,7 +70,7 @@
+             {% content_for 'block', type: '_product-card', id: 'static-product-card', closest.product: null %}
+           {% # theme-check-enable UniqueStaticBlockId %}
+         </div>
+-
++        {% endif %}
+         {% unless forloop.last %}
+           <!--@list/split-->
+         {% endunless %}
+@@ -201,7 +203,7 @@
+       "id": "max_products",
+       "label": "t:settings.product_count",
+       "min": 1,
+-      "max": 16,
++      "max": 64,
+       "step": 1,
+       "default": 4
+     },
+@@ -302,7 +304,7 @@
+           "label": "t:options.none"
+         }
+       ],
+-      "default": "arrow",
++      "default": "chevron_large",
+       "visible_if": "{{ section.settings.layout_type == 'carousel' or section.settings.carousel_on_mobile == true }}"
+     },
+     {

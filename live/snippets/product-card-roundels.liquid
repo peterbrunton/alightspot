@@ -1,0 +1,43 @@
+{%- comment -%}
+  Custom Roundel Component
+  Supports both image and text roundels from metafields
+  Configuration through theme settings for colors
+{%- endcomment -%}
+
+{%- liquid
+  # Check if roundels are enabled and metafields exist
+  if product.metafields.card.roundel_image != blank
+    assign show_image_roundel = true
+  endif
+  
+  if product.metafields.card.roundel_text != blank
+    assign show_text_roundel = true
+  endif
+-%}
+
+{%- if show_image_roundel or show_text_roundel -%}
+  <div class="product-roundels">
+    {%- if show_image_roundel -%}
+      <div class="product-roundel product-roundel--image">
+        {{
+          product.metafields.card.roundel_image
+          | image_url: width: 200
+          | image_tag:
+            widths: '25, 50, 75, 100, 150, 200',
+            sizes: '(max-width: 200px) 25px, (max-width: 300px) 50px, (max-width: 400px) 75px, 100px',
+            loading: 'lazy',
+            decoding: 'async',
+            fetchpriority: 'low',
+            class: 'product-roundel__image',
+            alt: product.metafields.card.roundel_image.alt
+        }}      
+      </div>
+    {%- endif -%}
+
+    {%- if show_text_roundel -%}
+      <div class="product-roundel product-roundel--text" style="background-color: {{ settings.roundel_background_color }}; color: {{ settings.roundel_text_color }};">
+        <span>{{ product.metafields.card.roundel_text }}</span>
+      </div>
+    {%- endif -%}
+  </div>
+{%- endif -%}

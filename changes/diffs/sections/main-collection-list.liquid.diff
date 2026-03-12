@@ -1,0 +1,11 @@
+--- /tmp/horizon-214/sections/main-collection-list.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/sections/main-collection-list.liquid	2026-03-10 09:21:16
+@@ -314,7 +314,7 @@
+           "label": "t:options.none"
+         }
+       ],
+-      "default": "arrow",
++      "default": "chevron_large",
+       "visible_if": "{{ section.settings.layout_type == 'carousel' or section.settings.carousel_on_mobile == true }}"
+     },
+     {

@@ -1,0 +1,11 @@
+--- /tmp/horizon-214/snippets/header-drawer.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/snippets/header-drawer.liquid	2026-03-10 09:21:16
+@@ -581,7 +581,7 @@
+           for link in linklist.links
+             if link.type == 'collection_link'
+               assign collection_linklist = link
+-              assign top_level_featured_products_collection = collection_linklist.object
++              assign top_level_featured_products_collection = collection_linklist.object.products
+               break
+             elsif link.type == 'catalog_link' or link.type == 'collections_link'
+               assign top_level_featured_products_collection = collections.all

@@ -1,0 +1,35 @@
+--- /tmp/horizon-214/sections/product-information.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/sections/product-information.liquid	2026-03-10 09:21:16
+@@ -86,6 +86,32 @@
+ 
+   {% content_for 'blocks' %}
+ </div>
++
++{% if closest.product %}
++  <script>
++    window.dataLayer = window.dataLayer || [];
++    window.dataLayer.push({
++      event: 'view_item',
++      ecommerce: {
++        currency: {{ shop.currency | json }},
++        value: {{ closest.product.price | money_without_currency | remove: ',' }},
++        items: [
++          {
++            item_id: {{ closest.product.selected_or_first_available_variant.sku | default: closest.product.selected_or_first_available_variant.id | json }},
++            item_name: {{ closest.product.title | escape | json }},
++            discount: {{ closest.product.selected_or_first_available_variant.compare_at_price | minus: closest.product.selected_or_first_available_variant.price | times: 0.01 }},
++            index: 0,
++            item_brand: {{ closest.product.vendor | escape | json }},
++            item_category: {{ closest.product.type | escape | json }},
++            item_variant: {{ closest.product.selected_or_first_available_variant.title | escape | json }},
++            price: {{ closest.product.price | money_without_currency | remove: ',' }},
++            quantity: 1
++          }
++        ]
++      }
++    });
++  </script>
++{% endif %}
+ 
+ {% stylesheet %}
+   .product-information {

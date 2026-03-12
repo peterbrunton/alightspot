@@ -1,0 +1,140 @@
+--- /tmp/horizon-214/sections/header-announcements.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/sections/header-announcements.liquid	2026-03-10 09:21:16
+@@ -8,6 +8,10 @@
+ 
+ <div class="section-background color-{{ section.settings.color_scheme }}"></div>
+ <aside
++  id="header-announcements"
++  {% if section.settings.enable_sticky_header %}
++    sticky
++  {% endif %}
+   class="announcement-bar spacing-style section section--{{ section.settings.section_width }} color-{{ section.settings.color_scheme }}"
+   style="{% render 'spacing-padding', settings: section.settings %}; --border-bottom-width: {{ section.settings.divider_width }}px;"
+ >
+@@ -20,6 +24,18 @@
+     endif
+   %}
+ 
++  {% if section.settings.enable_sticky_header %}
++    <button
++      type="button"
++      class="announcement-bar__close"
++      aria-label="Close announcement bar"
++    >
++      <span class="svg-wrapper">
++        {{- 'icon-close.svg' | inline_asset_content -}}
++      </span>
++    </button>
++  {% endif %}
++
+   <announcement-bar-component
+     class="announcement-bar__slider"
+     {% if autoplay == true %}
+@@ -76,6 +92,9 @@
+   .announcement-bar__slider slideshow-arrows {
+     padding: 0;
+     mix-blend-mode: normal;
++    width: 85%;
++    max-width: 600px;
++    margin: auto;
+   }
+ 
+   .announcement-bar__slider slideshow-arrows .slideshow-control {
+@@ -101,7 +120,9 @@
+     }
+   }
+ 
+-  .announcement-bar__slider .slideshow-control .svg-wrapper {
++  .announcement-bar__slider .slideshow-control .svg-wrapper,
++  .announcement-bar__close .svg-wrapper {
++    color: currentcolor;
+     width: var(--icon-size-xs);
+     height: var(--icon-size-xs);
+   }
+@@ -118,14 +139,59 @@
+     position: absolute;
+     inset: 0;
+   }
++
++  .header-section ~ .header-announcement-bar:has(.announcement-bar[sticky]) {
++    top: calc(calc(var(--header-is-sticky, 0) * var(--header-height, 0px)) - 1px);
++  }
++
++  .header-announcement-bar:has(.announcement-bar[sticky]) {
++    position: sticky;
++    top: -1px;
++    z-index: var(--layer-sticky-top, 10);
++  }
++
++  .header-announcement-bar:not(:has(.announcement-bar[sticky])) {
++    position: static;
++  }
++
++  .announcement-bar__close {
++    color: var(--color-foreground);
++    position: absolute;
++    top: 50%;
++    right: 1rem;
++    transform: translateY(-50%);
++    background: none;
++    border: none;
++    padding: 0.5rem;
++    cursor: pointer;
++    z-index: 2;
++    align-items: center;
++    justify-content: center;
++    width: 24px;
++    height: 24px;
++    transition: opacity 0.2s ease;
++  }
++
++  .announcement-bar .announcement-bar__close {
++    display: none;
++  }
++
++  .announcement-bar[sticky] .announcement-bar__close {
++    display: flex;
++  }
++
+ {% endstylesheet %}
+ 
+ {% schema %}
+ {
+   "name": "t:names.announcement_bar",
++  "class": "header-announcement-bar",
+   "blocks": [
+     {
+       "type": "_announcement"
++    },  
++    {
++      "type": "_announcement-with-countdown"
+     }
+   ],
+   "enabled_on": {
+@@ -133,6 +199,12 @@
+   },
+   "settings": [
+     {
++      "type": "checkbox",
++      "id": "enable_sticky_header",
++      "label": "t:settings.sticky_header",
++      "default": true
++    },
++    {
+       "type": "range",
+       "id": "speed",
+       "label": "t:settings.scroll_speed",
+@@ -208,9 +280,12 @@
+       "blocks": {
+         "announcement_1": {
+           "type": "_announcement"
++        },
++        "announcement_2": {
++          "type": "_announcement-with-countdown"
+         }
+       },
+-      "block_order": ["announcement_1"]
++      "block_order": ["announcement_1", "announcement_2"]
+     }
+   ]
+ }

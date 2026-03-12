@@ -1,0 +1,96 @@
+--- /tmp/horizon-214/assets/critical.js	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/assets/critical.js	2026-03-10 09:21:16
+@@ -439,25 +439,56 @@
+   }
+   return totalHeight;
+ }
++
+ 
+ /**
++ * 
++ * Run when body is ready
++ */
++
++function run(callback) {
++  if (document.body) {
++    callback();
++  } else {
++    setTimeout(() => run(callback), 0);
++  }
++}
++
++
++/**
+  * Initialize and maintain header height CSS variables.
+  * This is critical for preventing layout shifts during page load.
+  * There is a `ResizeObserver` and `MutationObserver` that kicks in post hydration in header.js
+  * Note: header-group uses display: contents, so we must observe all children.
+  */
+ (() => {
+-  const header = document.querySelector('header-component');
++  run(() => {
+ 
+-  // Early exit if no header - nothing to do
+-  if (!(header instanceof HTMLElement)) return;
++    const header = document.querySelector('header-component');
+ 
+-  // Calculate initial height(s
+-  const headerHeight = header.offsetHeight;
+-  const headerGroupHeight = calculateHeaderGroupHeight(header);
++    // Early exit if no header - nothing to do
++    if (!(header instanceof HTMLElement)) return;
+ 
+-  document.body.style.setProperty('--header-height', `${headerHeight}px`);
+-  document.body.style.setProperty('--header-group-height', `${headerGroupHeight}px`);
++    // Calculate initial height(s
++    const headerHeight = header.offsetHeight;
++    const headerGroupHeight = calculateHeaderGroupHeight(header);
++
++    document.body.style.setProperty('--header-height', `${headerHeight}px`);
++    document.body.style.setProperty('--header-group-height', `${headerGroupHeight}px`);
++
++    /**
++     * 
++     */
++
++    const announcementBar = document.querySelector('#header-announcements');
++    const announcementBarIsSticky = announcementBar?.hasAttribute('sticky') ? '1' : '0';
++    if (announcementBarIsSticky === "1")  {
++      document.documentElement.style.setProperty('--header-announcement-is-sticky', announcementBarIsSticky);
++      const announcementBarHeight = announcementBar?.offsetHeight || 0;
++      document.documentElement.style.setProperty('--announcement-bar-height', `${announcementBarHeight}px`);
++    }
++
++  });
+ })();
+ 
+ /**
+@@ -465,16 +496,18 @@
+  * Avoids expensive :has() selectors
+  */
+ (() => {
+-  const header = document.querySelector('#header-component');
+-  const headerGroup = document.querySelector('#header-group');
+-  const hasHeaderSection = headerGroup?.querySelector('.header-section');
+-  if (!hasHeaderSection || !header?.hasAttribute('transparent')) {
+-    document.body.style.setProperty('--transparent-header-offset-boolean', '0');
+-    return;
+-  }
++  run(() => {
++    const header = document.querySelector('#header-component');
++    const headerGroup = document.querySelector('#header-group');
++    const hasHeaderSection = headerGroup?.querySelector('.header-section');
++    if (!hasHeaderSection || !header?.hasAttribute('transparent')) {
++      document.body.style.setProperty('--transparent-header-offset-boolean', '0');
++      return;
++    }
+ 
+-  const hasImmediateSection = hasHeaderSection.nextElementSibling?.classList.contains('shopify-section');
++    const hasImmediateSection = hasHeaderSection.nextElementSibling?.classList.contains('shopify-section');
+ 
+-  const shouldApplyOffset = !hasImmediateSection ? '1' : '0';
+-  document.body.style.setProperty('--transparent-header-offset-boolean', shouldApplyOffset);
++    const shouldApplyOffset = !hasImmediateSection ? '1' : '0';
++    document.body.style.setProperty('--transparent-header-offset-boolean', shouldApplyOffset);
++  });
+ })();

@@ -1,0 +1,66 @@
+--- /tmp/horizon-214/snippets/predictive-search-products-list.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/snippets/predictive-search-products-list.liquid	2026-03-10 09:21:16
+@@ -23,7 +23,7 @@
+       ref="recentlyViewedWrapper"
+     >
+       <h4
+-        class="predictive-search-results__title"
++        class="h2 predictive-search-results__title"
+         ref="recentlyViewedTitle[]"
+       >
+         {{ title }}
+@@ -48,9 +48,10 @@
+           The order here comes from the search terms, and we display the products in the order of the ids.
+         {% endcomment %}
+         {% if order_ids != blank %}
+-          {% for _id in order_ids %}
++          {% for _id in order_ids %}{% assign int_id = _id | times: 1 %}{% assign product = products | find: 'id', int_id %}
+             {% assign int_id = _id | times: 1 %}
+             {% assign product = products | find: 'id', int_id %}
++            {% if product.metafields.search_visibility.hidden.value != true %}
+             <li
+               class="predictive-search-results__card predictive-search-results__card--product"
+               ref="recentlyViewedItems[]"
+@@ -63,9 +64,11 @@
+                 image_aspect_ratio: '4 / 5'
+               %}
+             </li>
++            {% endif %}
+           {% endfor %}
+         {% else %}
+           {% for product in products limit: limit %}
++            {% if product.metafields.search_visibility.hidden.value != true %}
+             <li
+               class="predictive-search-results__card predictive-search-results__card--product"
+               ref="recentlyViewedItems[]"
+@@ -78,12 +81,13 @@
+                 image_aspect_ratio: '4 / 5'
+               %}
+             </li>
++            {% endif %}
+           {% endfor %}
+         {% endif %}
+       </ul>
+     </div>
+   {% else %}
+-    <h4 class="predictive-search-results__title">
++    <h4 class="h2 predictive-search-results__title">
+       {{ title }}
+     </h4>
+     <ul
+@@ -95,6 +99,7 @@
+         assign limit = limit | default: 8
+       %}
+       {% for product in products limit: limit %}
++        {% if product.metafields.search_visibility.hidden.value != true %}
+         <li
+           class="predictive-search-results__card predictive-search-results__card--product"
+           ref="resultsItems[]"
+@@ -107,6 +112,7 @@
+             image_aspect_ratio: '4 / 5'
+           %}
+         </li>
++        {% endif %}
+       {% endfor %}
+     </ul>
+   {% endif %}

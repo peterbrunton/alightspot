@@ -1,0 +1,19 @@
+--- /tmp/horizon-214/sections/slideshow.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/sections/slideshow.liquid	2026-03-10 09:21:16
+@@ -28,7 +28,6 @@
+     assign show_arrows = false
+   endif
+ %}
+-
+ <div class="section-background color-{{ section.settings.color_scheme }}"></div>
+ <div
+   class="spacing-style section section--{{ section.settings.section_width }} color-{{ section.settings.color_scheme }} disable-section-top-offset"
+@@ -86,7 +85,7 @@
+           "label": "t:options.none"
+         }
+       ],
+-      "default": "arrows_large"
++      "default": "chevron_large"
+     },
+     {
+       "type": "select",

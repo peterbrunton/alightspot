@@ -1,0 +1,31 @@
+--- /tmp/horizon-214/snippets/group.liquid	2025-08-27 23:39:38
++++ /Users/peterbrunton/Dev/2026/Spotlight2026/live-vs-clean/live/snippets/group.liquid	2026-03-10 09:21:16
+@@ -13,6 +13,7 @@
+ 
+ <div
+   class="
++    {{ settings.css_class }}
+     group-block
+     group-block--height-{{ settings.height }}
+     group-block--width-{{ settings.width }}
+@@ -20,7 +21,7 @@
+     spacing-style
+     size-style
+     {% if settings.inherit_color_scheme == false %} color-{{ settings.color_scheme }}{% endif %}
+-    {{ class }}
++    {{ class }}  
+   "
+   style="
+     {% render 'border-override', settings: settings %}
+@@ -61,7 +62,10 @@
+       {% if request.design_mode %}group-block-content--design-mode{% endif %}
+       layout-panel-flex
+       layout-panel-flex--{{ settings.content_direction | default: 'column' }}
+-      {% if settings.vertical_on_mobile %} mobile-column{% endif %}
++      {% if settings.vertical_on_mobile %} 
++        mobile-column
++        {% if settings.invert_position_on_mobile %} mobile-column--invert {% endif %}
++      {% endif %}
+     "
+     style="{% render 'layout-panel-style', settings: settings %}"
+   >
